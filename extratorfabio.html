@@ -7944,7 +7944,7 @@ const SHEET_NAMES   = { B: 'BAIXADA', O: 'OESTE', G: 'GRANDE RJ', N: 'NITEROI', 
 // linha (row.__area, usada nos slots/arquivos/exportação) — é só uma
 // reclassificação aplicada na hora de montar as cópias (Sites Fora,
 // Normalizados e Painel Crítico), via isFixaRow()/copyGroupKey().
-const FIXA_REGRA_RE = /MONITORA[CÇ][AÃ]O\s+TRANSPORTE\s+(TX|DADOS)/i;
+const FIXA_REGRA_RE = /MONITORA[CÇ][AÃ]O\s+TRANSPORTE\s+(TX|DADOS)|SERVI[CÇ]OS?\s+FIXO\s+TRANSMISS[AÃ]O/i;
 function isFixaRow(row) {
   if (!row) return false;
   const regra = String(row[REGRA_COL] || '').trim();
@@ -10043,10 +10043,10 @@ function doExportXlsx(inverse, baseColorHex) {
     XLSX.utils.book_append_sheet(wb, sfWs, 'SITES FORA');
   }
 
-  // ── Aba extra: P1 e P2 (todas as áreas filtradas por P1/P2) ──
+  // ── Aba extra: P1, P2 e P3 (todas as áreas filtradas por P1/P2/P3) ──
   const p12Rows = rows.filter(({ __area, ...row }) => {
     const p = getPrioCode(row);
-    return p === 'P1' || p === 'P2';
+    return p === 'P1' || p === 'P2' || p === 'P3';
   });
   if (p12Rows.length) {
     const p12Ws = {};
@@ -10102,7 +10102,7 @@ function doExportXlsx(inverse, baseColorHex) {
     p12Ws['!ref'] = XLSX.utils.encode_range({ s:{r:0,c:0}, e:{r:p12Rows.length,c:p12Cols.length-1} });
     p12Ws['!cols'] = p12ColWidths;
     p12Ws['!rows'] = [{ hpt: 30 }, ...p12Rows.map(() => ({ hpt: 18 }))];
-    XLSX.utils.book_append_sheet(wb, p12Ws, 'P1 e P2');
+    XLSX.utils.book_append_sheet(wb, p12Ws, 'P1, P2 e P3');
   }
 
   const date  = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
@@ -10111,7 +10111,7 @@ function doExportXlsx(inverse, baseColorHex) {
   XLSX.writeFile(wb, fname);
   const extraSheets = [];
   if (rows.some(({__area,...r}) => isSiteForaRow(r))) extraSheets.push('SITES FORA');
-  if (p12Rows.length) extraSheets.push('P1 e P2');
+  if (p12Rows.length) extraSheets.push('P1, P2 e P3');
   const extraMsg = extraSheets.length ? ` + abas: ${extraSheets.join(', ')}` : '';
   toast(`<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow-down"></use></svg> ${rows.length} linha${rows.length!==1?'s':''} exportadas${extraMsg} → ${fname}`, 'ok');
 }
