@@ -26197,5 +26197,62 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- ══════════════════════════════════════════════════════════════════
+     MÓDULO v149 — "ISOC SERVICOS FIXO TRANSMISSAO" SUMIA DOS FILTROS
+     100% aditivo. No "arquivo misto" (e no upload de notas novas), cada
+     linha é classificada por CM × Microárea × Sigla (splitRowsByArea).
+     Linha que não bate em nenhuma área vai pro grupo "?" e é DESCARTADA.
+     As TSKs da Fixa — principalmente "ISOC SERVICOS FIXO TRANSMISSAO" —
+     costumam vir sem CM/Microárea/Sigla de site, então caíam no "?" e
+     sumiam: não entravam em nenhum slot e, por isso, a regra nem aparecia
+     em "Filtros — Regra Usuário Criador".
+
+     REGRA NOVA: linha sem área identificada QUE SEJA DA FIXA (isFixaRow)
+     não é mais descartada — vai pra área indicada no "Provedor" (ex.:
+     OPERADOR_CSM_FMT-RJ_ZNO01-ZOE02 → Oeste) e, se o Provedor não
+     indicar nada, pra área que tem mais linhas no arquivo. Nas cópias (Sites Fora, Normalizados, Painel Crítico) ela
+     continua indo pro balde "FIXA" via copyGroupKey, como sempre.
+     Linhas sem área que NÃO são da Fixa continuam no "?" (sem mudança).
+     ══════════════════════════════════════════════════════════════════ -->
+<script id="v149-fixa-sem-area-nao-some">
+(function(){
+  'use strict';
+  const _origSplit = window.splitRowsByArea;
+  if (typeof _origSplit !== 'function') return;
+
+  window.splitRowsByArea = function(rows){
+    const groups = _origSplit.apply(this, arguments);
+    const semArea = groups['?'] || [];
+    if (!semArea.length || typeof isFixaRow !== 'function') return groups;
+
+    const fixa = semArea.filter(r => isFixaRow(r));
+    if (!fixa.length) return groups;
+
+    // destino padrão: área com mais linhas neste arquivo
+    let maior = null, max = 0;
+    ALL_AREAS.forEach(a => {
+      const n = (groups[a] || []).length;
+      if (n > max) { max = n; maior = a; }
+    });
+
+    // 1º tenta a área pelo "Provedor" (ex.: OPERADOR_CSM_FMT-RJ_ZNO01-ZOE02 → Oeste)
+    function areaPeloProvedor(row){
+      const txt = String(row['Provedor'] || '').trim().toUpperCase();
+      if (!txt) return null;
+      for (const rule of FILA_AREA_RULES) { if (rule.test(txt)) return rule.area; }
+      return null;
+    }
+
+    const sobra = [];
+    fixa.forEach(r => {
+      const a = areaPeloProvedor(r) || maior;
+      if (a && groups[a]) groups[a].push(r); else sobra.push(r);
+    });
+    groups['?'] = semArea.filter(r => !isFixaRow(r)).concat(sobra);
+    return groups;
+  };
+})();
+</script>
+
 </body>
 </html>
