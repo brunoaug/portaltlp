@@ -26,6 +26,7 @@
     --green:    #3da882;
     --purple:   #8b6fd4;
     --cyan:     #2ec4c4;
+    --amber:    #e0a83a;
   }
 
   html { scroll-behavior: smooth; }
@@ -204,6 +205,12 @@
   }
   .card-cyan:hover { border-color: rgba(46,196,196,.4); }
 
+  .card-amber {
+    background: #1a1408;
+    border: 1px solid #2e2410;
+  }
+  .card-amber:hover { border-color: rgba(224,168,58,.4); }
+
   .card-glow {
     position: absolute; top: -50px; right: -50px;
     width: 140px; height: 140px; border-radius: 50%;
@@ -215,6 +222,7 @@
   .card-purple .card-glow { background: radial-gradient(circle, rgba(139,111,212,.18) 0%, transparent 70%); }
   .card-orange .card-glow { background: radial-gradient(circle, rgba(255,255,255,.18) 0%, transparent 70%); }
   .card-cyan .card-glow   { background: radial-gradient(circle, rgba(46,196,196,.18) 0%, transparent 70%); }
+  .card-amber .card-glow  { background: radial-gradient(circle, rgba(224,168,58,.18) 0%, transparent 70%); }
 
   .card-line {
     position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
@@ -225,6 +233,7 @@
   .card-purple .card-line { background: linear-gradient(90deg, transparent, var(--purple), transparent); opacity: .6; }
   .card-orange .card-line { background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
   .card-cyan .card-line   { background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .6; }
+  .card-amber .card-line  { background: linear-gradient(90deg, transparent, var(--amber), transparent); opacity: .6; }
 
   .card-top {
     display: flex; align-items: flex-start; justify-content: space-between;
@@ -242,6 +251,7 @@
   .card-purple .tag { background: #14112a; color: var(--purple); border: 1px solid #1e1a40; }
   .card-orange .tag { background: rgba(0,0,0,.18); color: #ffe4cc; border: 1px solid rgba(255,255,255,.15); }
   .card-cyan .tag   { background: #081e22; color: var(--cyan); border: 1px solid #0f3038; }
+  .card-amber .tag  { background: #221a0a; color: var(--amber); border: 1px solid #3a2e14; }
 
   .icon {
     width: 36px; height: 36px; border-radius: 10px;
@@ -253,6 +263,7 @@
   .card-purple .icon { background: #14112a; border: 1px solid #1e1a40; }
   .card-orange .icon { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.15); }
   .card-cyan .icon   { background: #081e22; border: 1px solid #0f3038; }
+  .card-amber .icon  { background: #221a0a; border: 1px solid #3a2e14; }
 
   .card h2 {
     font-family: 'Outfit', sans-serif;
@@ -262,13 +273,14 @@
     margin-bottom: .45rem;
     line-height: 1.15;
   }
-  .card-dark h2, .card-blue h2, .card-green h2, .card-purple h2, .card-cyan h2 { color: var(--text); }
+  .card-dark h2, .card-blue h2, .card-green h2, .card-purple h2, .card-cyan h2, .card-amber h2 { color: var(--text); }
   .card-orange h2 { color: #fff; }
 
   .card p { font-size: .82rem; line-height: 1.7; flex: 1; }
   .card-dark p, .card-blue p, .card-green p, .card-purple p { color: var(--muted2); }
   .card-orange p { color: #ffd4b0; }
   .card-cyan p   { color: #1d5060; }
+  .card-amber p  { color: #6b5526; }
 
   .card-footer {
     margin-top: 1.5rem;
@@ -282,6 +294,7 @@
   .card-purple .cta { color: var(--purple); }
   .card-orange .cta { color: #ffe4cc; }
   .card-cyan .cta   { color: var(--cyan); }
+  .card-amber .cta  { color: var(--amber); }
 
   .arr {
     width: 32px; height: 32px; border-radius: 50%;
@@ -295,6 +308,7 @@
   .card-purple .arr { background: #14112a; color: var(--purple); border: 1px solid #1e1a40; }
   .card-orange .arr { background: rgba(0,0,0,.2); color: #fff; border: 1px solid rgba(255,255,255,.2); }
   .card-cyan .arr   { background: #081e22; color: var(--cyan); border: 1px solid #0f3038; }
+  .card-amber .arr  { background: #221a0a; color: var(--amber); border: 1px solid #3a2e14; }
   .card:hover .arr  { transform: translate(3px,-3px); }
 
   .cards-row {
@@ -498,7 +512,10 @@
 
     </div>
 
-    <!-- Card 06 — Técnicos Móvel ZO (full width) -->
+    <!-- Row: 06 e 07 -->
+    <div class="cards-row">
+
+    <!-- Card 06 — Técnicos Móvel ZO -->
     <a href="zoe.html" class="card card-cyan">
       <div class="card-glow"></div>
       <div class="card-line"></div>
@@ -523,6 +540,30 @@
         <div class="arr">↗</div>
       </div>
     </a>
+
+    <!-- Card 07 — Técnicos Baixada -->
+    <a href="bxd.html" class="card card-amber">
+      <div class="card-glow"></div>
+      <div class="card-line"></div>
+      <div class="card-top">
+        <div class="tag">07 · baixada</div>
+        <div class="icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 14.5 C8 14.5 3.2 9.6 3.2 6.2 C3.2 3.5 5.4 1.5 8 1.5 C10.6 1.5 12.8 3.5 12.8 6.2 C12.8 9.6 8 14.5 8 14.5 Z"
+                  stroke="#e0a83a" stroke-width="1.3" fill="none" opacity=".8"/>
+            <circle cx="8" cy="6.2" r="1.9" fill="#e0a83a"/>
+          </svg>
+        </div>
+      </div>
+      <h2>Técnicos — Baixada</h2>
+      <p>Área de atuação e turnos dos técnicos da Baixada Fluminense.</p>
+      <div class="card-footer">
+        <span class="cta">Acessar →</span>
+        <div class="arr">↗</div>
+      </div>
+    </a>
+
+    </div>
 
   </div>
 
