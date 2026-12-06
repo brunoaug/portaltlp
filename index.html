@@ -131,23 +131,28 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1
 @media (hover:hover) and (pointer:fine){.nav:hover{border-color:var(--accent);background-color:#141F38}}
 .nav:active{scale:.92}
 
-/* ── Dial de sintonia ── */
-.tuner{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 16px clamp(10px,2vh,18px)}
+/* ── Dock de atalhos ── */
+.tuner{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 16px clamp(12px,2.2vh,20px)}
 .now{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 12px;min-height:26px;text-align:center}
 .now b{font-family:var(--display);font-weight:700;font-size:clamp(16px,1.4vw,20px)}
 .now span{font-size:13px;color:var(--muted);white-space:nowrap}
-.dial{position:relative;width:min(760px,92vw);height:54px;border-radius:14px;border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:pan-y;background:#0A1120}
-.dial::before,.dial::after{content:'';position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
-.dial::before{left:0;background:linear-gradient(90deg,#0A1120,rgba(10,17,32,0))}
-.dial::after{right:0;background:linear-gradient(270deg,#0A1120,rgba(10,17,32,0))}
-.strip{position:absolute;top:0;bottom:0;left:0;will-change:transform}
-.tick{position:absolute;bottom:24px;width:1px;height:7px;margin-left:-.5px;background:rgba(255,255,255,.16)}
-.tick.major{width:2px;height:15px;margin-left:-1px;background:rgba(255,255,255,.42)}
-.tick.major.on{background:var(--accent)}
-.tick-num{position:absolute;bottom:6px;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:12px;color:var(--dim)}
-.tick-num.on{color:var(--ink);font-weight:700}
-.needle{position:absolute;z-index:3;left:50%;top:7px;height:25px;width:2px;margin-left:-1px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
-.needle::before{content:'';position:absolute;top:-7px;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accent)}
+.dock{position:relative;display:flex;align-items:flex-end;gap:10px;padding:8px;border-radius:21px;background:#0A1120;border:1px solid var(--line)}
+.tile{position:relative;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--c);
+  background:color-mix(in srgb,var(--c) 11%,#0D1528);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);
+  transform-origin:50% 100%;transition:scale .18s var(--ease-out),translate .18s var(--ease-out)}
+.tile svg{width:22px;height:22px;opacity:.75}
+.tile.on{background:color-mix(in srgb,var(--c) 24%,#0D1528);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.tile.on svg{opacity:1}
+.tile.feat{color:#fff;background:linear-gradient(150deg,#FF8F45,#D9560D);border-color:rgba(255,255,255,.25)}
+.tile.feat svg{opacity:.9}
+.tile:active{scale:.92}
+@media (hover:hover) and (pointer:fine){
+  .tile:hover{z-index:1;scale:1.3;translate:0 -7px}
+  .tile:hover svg{opacity:1}
+  .tile:hover + .tile,.tile:has(+ .tile:hover){scale:1.12;translate:0 -3px}
+}
+.sel{position:absolute;z-index:2;left:0;top:0;width:60px;height:60px;border-radius:17px;pointer-events:none;
+  border:2px solid var(--accent);box-shadow:0 0 18px -3px var(--accent),inset 0 0 12px -6px var(--accent);will-change:transform,opacity}
 
 /* ── Rodapé ── */
 .foot{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;
@@ -171,11 +176,11 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1
 @keyframes pulse{from{transform:scale(.4);opacity:.95}to{transform:scale(5);opacity:0}}
 .burst{position:fixed;left:0;top:0;z-index:79;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;pointer-events:none;visibility:hidden;transform:scale(.02);will-change:transform}
 .burst.go{visibility:visible;transform:scale(var(--s,30));transition:transform .55s var(--ease-io)}
-.takeover{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0}
+.takeover{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0;color:var(--tt,#fff)}
 .takeover.go{opacity:1;transition:opacity .25s ease .22s}
-.takeover b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(84px,14vw,180px);line-height:.9;color:#fff}
-.takeover span{display:block;margin-top:10px;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,30px);color:#fff}
-.takeover small{display:block;margin-top:8px;font-size:14px;color:rgba(255,255,255,.8)}
+.takeover b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(84px,14vw,180px);line-height:.9}
+.takeover span{display:block;margin-top:10px;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,30px)}
+.takeover small{display:block;margin-top:8px;font-size:14px;opacity:.75}
 
 .toast{position:fixed;left:50%;bottom:28px;z-index:90;padding:12px 18px;border-radius:12px;background:#0E1730;border:1px solid var(--line2);
   font-weight:600;pointer-events:none;opacity:0;transform:translate(-50%,20px);transition:opacity .3s ease,transform .35s var(--ease-out)}
@@ -192,6 +197,10 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1
 .lite .card-rings{display:none}
 
 @media (max-width:700px){
+  .dock{gap:6px;padding:6px;border-radius:18px}
+  .tile{width:40px;height:40px;border-radius:12px}
+  .tile svg{width:19px;height:19px}
+  .sel{width:48px;height:48px;border-radius:15px}
   .logo-name{font-size:15px}
   .pill .lbl{display:none}
   .nav{width:44px;height:44px;margin-top:-22px}
@@ -202,13 +211,12 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1
   .hero{padding-top:6px}
   .hero h1{font-size:clamp(26px,3.4vw,42px)}
   .hero p{margin-top:6px;font-size:14px}
-  .tuner{gap:6px}
-  .dial{height:48px}
+  .tuner{gap:8px}
   .foot{padding-top:9px;padding-bottom:11px}
 }
 @media (prefers-reduced-motion:reduce){
   .rise,.card,.card.front .bars i{animation:none}
-  .card-inner,.nav,.cta i,.glow{transition:none}
+  .card-inner,.nav,.cta i,.glow,.tile{transition:none}
   .pulse,.ripple,.burst{display:none}
 }
 </style>
@@ -250,9 +258,9 @@ kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1
   </button>
 </main>
 
-<section class="tuner rise" style="animation-delay:.55s" aria-label="Seletor de módulos">
+<section class="tuner rise" style="animation-delay:.55s">
   <div class="now"><b id="nowTitle"></b><span id="nowCount"></span></div>
-  <div class="dial" id="dial" title="Arraste ou clique para trocar de módulo"><div class="strip" id="strip"></div><span class="needle"></span></div>
+  <nav class="dock" id="dock" aria-label="Ir direto para um módulo"><span class="sel" id="sel"></span></nav>
 </section>
 
 <footer class="foot rise" style="animation-delay:.65s">
@@ -314,7 +322,7 @@ const rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3
 const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ARROW = svg('<path d="M7 17 17 7M8 7h9v9"/>', 16), DOWN = svg('<path d="M12 4v13M6 12l6 6 6-6"/>', 16);
 
-const stage = $('#stage'), ring = $('#ring'), dial = $('#dial'), strip = $('#strip'), orbitEl = $('#orbit');
+const stage = $('#stage'), ring = $('#ring'), dock = $('#dock'), sel = $('#sel'), orbitEl = $('#orbit');
 const glows = [$('#glowA'), $('#glowB')], navs = [$('#prev'), $('#next')], liteBtn = $('#liteBtn');
 const nowTitle = $('#nowTitle'), nowCount = $('#nowCount'), sr = $('#sr');
 
@@ -331,6 +339,11 @@ ring.innerHTML = MODULES.map((m, i) => `
   </a>`).join('');
 const cards = [...ring.children], inners = cards.map(c => c.firstElementChild);
 
+/* dock: um atalho colorido por módulo */
+dock.insertAdjacentHTML('beforeend', MODULES.map((m, i) =>
+  `<button class="tile${m.feat ? ' feat' : ''}" type="button" data-i="${i}" style="--c:${m.color}" aria-label="Ir para ${m.title}">${svg(ICON[m.icon])}</button>`).join(''));
+const tiles = [...dock.querySelectorAll('.tile')];
+
 /* ═════════ ESTADO ═════════ */
 let lite = root.classList.contains('lite');
 let liteChoice = null;
@@ -341,7 +354,7 @@ liteBtn.setAttribute('aria-pressed', lite);
 let intro = !(reduce || lite);
 let current = intro ? -N : 0, target = 0, vel = 0;        // começa uma volta atrás: o anel "gira" ao abrir
 let snappy = false, dragging = false;
-let CW, CH, RX, RZ, LIFT, PXC, U = 0, vw = 0, vh = 0, ringTop = 0, dialW = 0;
+let CW, CH, RX, RZ, LIFT, PXC, vw = 0, vh = 0, ringTop = 0, DSTEP = 62;
 let shown = -1, labelIdx = -1, tilted = -1, lastPointerDown = 0, glowIdx = 0, zKey = '';
 const zs = new Array(N).fill(0);
 let sampling = intro && liteChoice === null;              // mede o FPS durante o giro inicial
@@ -368,9 +381,9 @@ function layout() {
   navs.forEach(b => b.style.top = ringTop + 'px');
   glows.forEach(g => g.style.top = (ringTop + CH * .12) + 'px');
   buildOrbit();
-  const u = narrow ? 72 : 96;
-  if (u !== U) { U = u; buildDial(); }
-  dialW = dial.clientWidth;
+  DSTEP = tiles[1].offsetLeft - tiles[0].offsetLeft;          // distância entre atalhos da dock
+  sel.style.left = (tiles[0].offsetLeft - 4) + 'px';
+  sel.style.top = (tiles[0].offsetTop - 4) + 'px';
   render();
 }
 
@@ -382,18 +395,6 @@ function buildOrbit() {
   let dots = '';
   for (let i = 0; i < N; i++) { const [x, y, s] = at(i); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3 * s).toFixed(2)}"/>`; }
   orbitEl.innerHTML = `<path d="M${pts.join('L')}Z"/>${dots}`;
-}
-
-function buildDial() {
-  let h = '';
-  for (let k = -N; k < 2 * N; k++) {                     // 3 cópias para o dial parecer infinito
-    const m = mod(k, N), x = (k + N) * U;
-    h += `<i class="tick major" data-m="${m}" style="left:${x}px"></i><span class="tick-num" data-m="${m}" style="left:${x}px">${pad(m + 1)}</span>`;
-    for (let j = 1; j < 5; j++) h += `<i class="tick" style="left:${x + j * U / 5}px"></i>`;
-  }
-  strip.innerHTML = h;
-  strip.style.width = 3 * N * U + 'px';
-  if (shown >= 0) strip.querySelectorAll(`[data-m="${shown}"]`).forEach(e => e.classList.add('on'));
 }
 
 /* ═════════ RENDER (só transform e opacity) ═════════ */
@@ -416,7 +417,12 @@ function render() {
   const order = zs.map((_, i) => i).sort((a, b) => zs[a] - zs[b]);
   const key = order.join('');
   if (key !== zKey) { zKey = key; order.forEach((i, r) => { cards[i].style.zIndex = r + 1; }); }
-  strip.style.transform = `translate3d(${(dialW / 2 - (mod(current, N) + N) * U).toFixed(1)}px,0,0)`;
+  // moldura da dock acompanha o giro; na virada do 07 para o 01 ela some de um lado e entra do outro
+  const t = mod(current, N);
+  let x = t, o = 1;
+  if (t > N - 1) { const u = t - (N - 1); if (u < .5) { o = 1 - 2 * u; } else { x = u - 1; o = 2 * u - 1; } }
+  sel.style.transform = `translate3d(${(x * DSTEP).toFixed(1)}px,0,0)`;
+  sel.style.opacity = o.toFixed(2);
 }
 
 /* laço de animação sob demanda: roda só enquanto o anel se mexe e para sozinho */
@@ -434,7 +440,7 @@ function frame(now) {
   else vel += ((current - before) * 16.7 / dt - vel) * .3;
   render();
   const fi = mod(Math.round(current), N);
-  if (fi !== labelIdx) { labelIdx = fi; nowTitle.textContent = MODULES[fi].title; nowCount.textContent = `Módulo ${fi + 1} de ${N}`; }
+  if (fi !== labelIdx) { labelIdx = fi; if (hoverTile < 0) showLabel(fi); }
   if (done) settle(fi); else raf = requestAnimationFrame(frame);
 }
 
@@ -451,8 +457,9 @@ function settle(i) {
   g.style.background = `radial-gradient(closest-side,${rgba(m.color, .26)},${rgba(m.color, 0)})`;
   g.classList.add('on');
   glows[glowIdx ^ 1].classList.remove('on');
-  strip.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
-  strip.querySelectorAll(`[data-m="${i}"]`).forEach(e => e.classList.add('on'));
+  if (prev >= 0) { tiles[prev].classList.remove('on'); tiles[prev].removeAttribute('aria-current'); }
+  tiles[i].classList.add('on'); tiles[i].setAttribute('aria-current', 'true');
+  if (!lite && !reduce) sel.animate([{ scale: 1.18 }, { scale: 1 }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' });   // "trava" no módulo
   sr.textContent = `${m.title}, módulo ${i + 1} de ${N}`;
 }
 
@@ -592,6 +599,8 @@ function launch(i, x, y) {
   if (lite || reduce) { location.href = m.href; return; }
   burst.style.left = x + 'px'; burst.style.top = y + 'px';
   burst.style.background = m.color;
+  const [r, g, b] = [1, 3, 5].map(k => parseInt(m.color.slice(k, k + 2), 16));
+  takeover.style.setProperty('--tt', (r * .299 + g * .587 + b * .114) > 150 ? '#0A1120' : '#fff');   // texto escuro em cores claras
   burst.style.setProperty('--s', (2 * Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) / 100 + 1).toFixed(1));
   takeover.querySelector('b').textContent = pad(i + 1);
   takeover.querySelector('span').textContent = m.title;
@@ -638,27 +647,18 @@ document.querySelectorAll('.mag').forEach(b => {
   b.addEventListener('pointerleave', () => { b.style.translate = ''; });
 });
 
-/* dial: clicar pula para o módulo, arrastar "gira o botão" */
-let dd = null;
-dial.addEventListener('pointerdown', e => {
-  dd = { id: e.pointerId, x: e.clientX, start: target, moved: false };
-  dial.setPointerCapture(e.pointerId);
+/* dock: clicar pula para o módulo; passar o mouse mostra o nome */
+let hoverTile = -1;
+function showLabel(i, preview) {
+  nowTitle.textContent = MODULES[i].title;
+  nowCount.textContent = preview ? 'Clique para ir' : `Módulo ${i + 1} de ${N}`;
+}
+dock.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) goTo(+t.dataset.i); });
+dock.addEventListener('mouseover', e => {
+  const t = e.target.closest('.tile');
+  if (t && +t.dataset.i !== hoverTile) { hoverTile = +t.dataset.i; showLabel(hoverTile, hoverTile !== labelIdx); }
 });
-dial.addEventListener('pointermove', e => {
-  if (!dd || e.pointerId !== dd.id) return;
-  const dx = e.clientX - dd.x;
-  if (!dd.moved && Math.abs(dx) > 4) { dd.moved = true; intro = false; snappy = false; }
-  if (dd.moved) { target = dd.start - dx / U; kick(); }
-});
-const endDial = e => {
-  if (!dd || e.pointerId !== dd.id) return;
-  intro = false;
-  if (dd.moved) target = Math.round(target);
-  else { const r = dial.getBoundingClientRect(); target = Math.round(target + (e.clientX - r.left - r.width / 2) / U); }
-  dd = null; kick();
-};
-dial.addEventListener('pointerup', endDial);
-dial.addEventListener('pointercancel', endDial);
+dock.addEventListener('mouseleave', () => { hoverTile = -1; showLabel(labelIdx); });
 
 /* teclado */
 addEventListener('keydown', e => {
