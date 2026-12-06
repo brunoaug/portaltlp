@@ -4,604 +4,700 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plataforma TLP TRJ</title>
+<script>try{if(localStorage.getItem('tlp-lite')==='1')document.documentElement.classList.add('lite')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Otimizado para PCs fracos: nada anima quando a página está parada, sem canvas,
+   sem desfoque de fundo, sem camadas em tela cheia e com "Modo leve" automático. */
+:root{
+  --bg:#060B17;
+  --ink:#E9EEF8; --muted:#8A97B5; --dim:#56637F;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+  --brand:#FF6B1A; --accent:#FF6B1A;
+  --display:'Chakra Petch',sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+  --cw:330px; --ch:440px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  height:100svh;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  font-family:'Barlow',system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(90% 60% at 50% -10%,#0F1D3A 0%,rgba(15,29,58,0) 60%),var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+html.scroll,html.scroll body{height:auto;overflow-x:hidden;overflow-y:auto}
+html.scroll body{min-height:100svh;grid-template-rows:auto auto minmax(470px,1fr) auto auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rise{animation:rise .7s var(--ease-out) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fadein{from{opacity:0}}
 
-  :root {
-    --bg:       #06111f;
-    --bg2:      #0b1a2c;
-    --bg3:      #0f1e30;
-    --border1:  #0f2035;
-    --border2:  #142035;
-    --border3:  #1c3050;
-    --text:     #f0ede8;
-    --muted:    #3d6080;
-    --muted2:   #2d5070;
-    --orange:   #e8630a;
-    --orange2:  #f07830;
-    --blue:     #5aa0d8;
-    --green:    #3da882;
-    --purple:   #8b6fd4;
-    --cyan:     #2ec4c4;
-    --amber:    #e0a83a;
-  }
+/* ── Topo ── */
+.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px clamp(16px,4vw,48px) 0}
+.logo{display:flex;align-items:center;gap:12px;border-radius:14px}
+.logo-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#FF8A3D,#E2550A);box-shadow:0 8px 20px -10px #FF6B1A,inset 0 1px 0 rgba(255,255,255,.25);
+  font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;color:#fff;transition:scale .16s var(--ease-out)}
+.logo:active .logo-mark{scale:.92}
+.logo-name{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.01em}
+.status{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:13px;color:var(--muted)}
+.live{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+#clock{font-family:var(--display);font-weight:600;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
 
-  html { scroll-behavior: smooth; }
+/* ── Título ── */
+.hero{position:relative;z-index:5;text-align:center;padding:clamp(10px,3vh,36px) 20px 0}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,58px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.w{display:inline-block}
+.hero p{margin-top:10px;font-size:clamp(14px,1.15vw,16px);color:var(--muted)}
+kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;border:1px solid var(--line2);border-bottom-width:2px;background:rgba(255,255,255,.05);font-family:var(--display);font-size:12px;line-height:18px;color:var(--ink);text-align:center}
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2.5rem 1.5rem 4rem;
-    position: relative;
-    overflow-x: hidden;
-  }
+/* ── Carrossel ── */
+.stage{position:relative;z-index:3;min-height:0;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.stage.grabbing{cursor:grabbing}
+.glow{position:absolute;left:50%;top:0;width:min(1100px,110vw);height:min(620px,78vh);translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity .6s ease;will-change:opacity}
+.glow.on{opacity:1}
+.orbit{position:absolute;left:50%;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;color:var(--accent)}
+.orbit path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:0 11;opacity:.36}
+.orbit circle{fill:currentColor;opacity:.7}
+.ring{position:absolute;left:50%;top:56%;width:0;height:0;perspective:1500px}
+.card{position:absolute;left:calc(var(--cw) / -2);top:calc(var(--ch) / -2);width:var(--cw);height:var(--ch);border-radius:26px;perspective:900px;
+  will-change:transform,opacity;-webkit-user-drag:none;outline:none;animation:fadein .8s ease backwards}
+.card-inner{position:relative;display:flex;flex-direction:column;height:100%;padding:24px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--c) 17%,#0E1629) 0%,#0B1324 50%,#080F1E 100%);
+  border:1px solid color-mix(in srgb,var(--c) 26%,transparent);
+  box-shadow:0 24px 44px -24px rgba(0,0,0,.85);
+  transition:transform .5s var(--ease-out),scale .16s var(--ease-out)}
+.card.front .card-inner{border-color:color-mix(in srgb,var(--c) 72%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),0 28px 56px -26px color-mix(in srgb,var(--c) 60%,transparent)}
+.card.tilt .card-inner{transition:transform .12s linear,scale .16s var(--ease-out)}
+.card.press .card-inner{scale:.965}
+.card:focus-visible .card-inner{box-shadow:0 0 0 3px var(--accent)}
 
-  .bg-svg {
-    position: fixed;
-    inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
+.card-rings{position:absolute;top:-74px;right:-74px;width:240px;height:240px;fill:none;stroke:var(--c);stroke-width:1;pointer-events:none}
+.card-rings circle:nth-child(1){opacity:.42}.card-rings circle:nth-child(2){opacity:.28}
+.card-rings circle:nth-child(3){opacity:.17}.card-rings circle:nth-child(4){opacity:.09}
 
-  .wrap {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 800px;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
+.card-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start}
+.card-num{font-family:var(--display);font-weight:700;font-size:clamp(54px,calc(var(--cw) * .23),80px);line-height:.82;letter-spacing:-.02em;color:transparent;
+  -webkit-text-stroke:1.4px color-mix(in srgb,var(--c) 60%,transparent)}
+.card.front .card-num{color:var(--c);-webkit-text-stroke-color:var(--c)}
+.card-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:var(--c);
+  background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+.card-body{position:relative;margin-top:auto}
+.card-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;
+  color:color-mix(in srgb,var(--c) 80%,#fff);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 26%,transparent)}
+.card h2{margin:12px 0 8px;font-family:var(--display);font-weight:700;font-size:clamp(18px,calc(var(--cw) * .072),25px);line-height:1.12}
+.card p{font-size:clamp(13.5px,calc(var(--cw) * .044),15px);line-height:1.55;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.cta{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;color:var(--c)}
+.cta i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 34%,transparent);transition:transform .25s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.card.front:hover .cta i{transform:translate(3px,-3px)}}
+.bars{display:flex;align-items:flex-end;gap:3px;height:18px}
+.bars i{width:4px;border-radius:2px;background:rgba(255,255,255,.14);transform-origin:bottom}
+.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:10px}.bars i:nth-child(3){height:14px}.bars i:nth-child(4){height:18px}
+.card.front .bars i{background:var(--c);animation:bar .4s var(--ease-out) backwards}
+.card.front .bars i:nth-child(2){animation-delay:.07s}
+.card.front .bars i:nth-child(3){animation-delay:.14s}
+.card.front .bars i:nth-child(4){animation-delay:.21s}
+@keyframes bar{from{opacity:.3;transform:scaleY(.4)}}
+.ripple{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;pointer-events:none;
+  background:color-mix(in srgb,var(--c) 45%,transparent);animation:ripple .6s var(--ease-out) forwards}
+@keyframes ripple{from{transform:scale(.3);opacity:.9}to{transform:scale(34);opacity:0}}
 
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 3.5rem;
-    animation: fadeDown .6s ease both;
-  }
+/* card em destaque (01) */
+.card.feat .card-inner{background:linear-gradient(155deg,#FF8F45 0%,#F2691A 48%,#C2470B 100%);border-color:rgba(255,255,255,.28)}
+.card.feat.front .card-inner{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 28px 56px -26px rgba(255,107,26,.75)}
+.card.feat p{color:rgba(255,240,228,.9)}
+.card.feat .card-tag,.card.feat .card-icon{background:rgba(0,0,0,.16);border-color:rgba(255,255,255,.28);color:#fff}
+.card.feat .cta{color:#fff}
+.card.feat .cta i{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.3)}
 
-  .logo { display: flex; align-items: center; gap: 12px; }
+/* setas */
+.nav{position:absolute;z-index:20;top:56%;width:56px;height:56px;margin-top:-28px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
+  background:rgba(12,19,36,.85);border:1px solid var(--line2);
+  transition:translate .3s var(--ease-out),scale .16s var(--ease-out),border-color .2s ease,background-color .2s ease}
+.prev{left:clamp(10px,3.5vw,52px)}
+.next{right:clamp(10px,3.5vw,52px)}
+@media (hover:hover) and (pointer:fine){.nav:hover{border-color:var(--accent);background-color:#141F38}}
+.nav:active{scale:.92}
 
-  .logo-mark {
-    width: 42px; height: 42px;
-    background: var(--orange);
-    border-radius: 11px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700; font-size: 14px; color: #fff;
-    letter-spacing: .5px;
-    position: relative; overflow: hidden;
-    transition: transform .25s;
-  }
-  .logo-mark:hover { transform: rotate(-6deg) scale(1.08); }
-  .logo-mark::after {
-    content: '';
-    position: absolute; top: -10px; right: -10px;
-    width: 24px; height: 24px; border-radius: 50%;
-    background: rgba(255,255,255,.18);
-  }
+/* ── Dial de sintonia ── */
+.tuner{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 16px clamp(10px,2vh,18px)}
+.now{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 12px;min-height:26px;text-align:center}
+.now b{font-family:var(--display);font-weight:700;font-size:clamp(16px,1.4vw,20px)}
+.now span{font-size:13px;color:var(--muted);white-space:nowrap}
+.dial{position:relative;width:min(760px,92vw);height:54px;border-radius:14px;border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:pan-y;background:#0A1120}
+.dial::before,.dial::after{content:'';position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+.dial::before{left:0;background:linear-gradient(90deg,#0A1120,rgba(10,17,32,0))}
+.dial::after{right:0;background:linear-gradient(270deg,#0A1120,rgba(10,17,32,0))}
+.strip{position:absolute;top:0;bottom:0;left:0;will-change:transform}
+.tick{position:absolute;bottom:24px;width:1px;height:7px;margin-left:-.5px;background:rgba(255,255,255,.16)}
+.tick.major{width:2px;height:15px;margin-left:-1px;background:rgba(255,255,255,.42)}
+.tick.major.on{background:var(--accent)}
+.tick-num{position:absolute;bottom:6px;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:12px;color:var(--dim)}
+.tick-num.on{color:var(--ink);font-weight:700}
+.needle{position:absolute;z-index:3;left:50%;top:7px;height:25px;width:2px;margin-left:-1px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.needle::before{content:'';position:absolute;top:-7px;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accent)}
 
-  .logo-name {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 600; font-size: 16px; color: var(--text);
-    letter-spacing: -.01em;
-  }
+/* ── Rodapé ── */
+.foot{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;
+  padding:12px clamp(16px,4vw,48px) 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.credit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.credit .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:12px;
+  color:var(--brand);background:rgba(255,107,26,.1);border:1px solid rgba(255,107,26,.32)}
+.credit strong{color:var(--ink);font-weight:600}
+.credit a:hover{color:var(--accent)}
+.foot-right{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px 16px}
+.lite-btn{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--muted)}
+.lite-btn:hover{color:var(--ink);border-color:var(--accent)}
+.lite-btn .sw{position:relative;width:28px;height:16px;border-radius:999px;background:rgba(255,255,255,.14)}
+.lite-btn .sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s var(--ease-out)}
+.lite-btn[aria-pressed="true"]{color:var(--ink)}
+.lite-btn[aria-pressed="true"] .sw{background:#34D399}
+.lite-btn[aria-pressed="true"] .sw::after{transform:translateX(12px)}
 
-  .badge {
-    display: flex; align-items: center; gap: 8px;
-    border: 1px solid var(--border3);
-    border-radius: 100px; padding: 6px 16px;
-    font-size: 12px; color: var(--muted);
-    background: var(--bg2);
-  }
-  .pulse {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--orange);
-    animation: blink 2s ease-in-out infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+/* ── Efeitos de clique (só transform/opacity: rodam na placa de vídeo) ── */
+.pulse{position:fixed;z-index:70;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:pulse .6s var(--ease-out) backwards}
+@keyframes pulse{from{transform:scale(.4);opacity:.95}to{transform:scale(5);opacity:0}}
+.burst{position:fixed;left:0;top:0;z-index:79;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;pointer-events:none;visibility:hidden;transform:scale(.02);will-change:transform}
+.burst.go{visibility:visible;transform:scale(var(--s,30));transition:transform .55s var(--ease-io)}
+.takeover{position:fixed;inset:0;z-index:80;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0}
+.takeover.go{opacity:1;transition:opacity .25s ease .22s}
+.takeover b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(84px,14vw,180px);line-height:.9;color:#fff}
+.takeover span{display:block;margin-top:10px;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,30px);color:#fff}
+.takeover small{display:block;margin-top:8px;font-size:14px;color:rgba(255,255,255,.8)}
 
-  .hero {
-    text-align: center;
-    margin-bottom: 2.75rem;
-    animation: fadeUp .7s .1s ease both;
-  }
+.toast{position:fixed;left:50%;bottom:28px;z-index:90;padding:12px 18px;border-radius:12px;background:#0E1730;border:1px solid var(--line2);
+  font-weight:600;pointer-events:none;opacity:0;transform:translate(-50%,20px);transition:opacity .3s ease,transform .35s var(--ease-out)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: #0f1f33;
-    border: 1px solid var(--border3);
-    border-radius: 100px; padding: 5px 16px;
-    font-size: 11px; color: var(--orange);
-    letter-spacing: .13em; text-transform: uppercase;
-    font-weight: 500; margin-bottom: 1.25rem;
-  }
-  .eyebrow-dot { width: 5px; height: 5px; background: var(--orange); border-radius: 50%; }
+/* ── Modo leve: sem 3D, sem sombras, sem transições pesadas ── */
+.lite .ring,.lite .card{perspective:none}
+.lite .card{animation:none}
+.lite .card-inner,.lite .card.front .card-inner,.lite .card.feat.front .card-inner{box-shadow:none}
+.lite .card.front .card-inner{outline:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.lite .glow{transition:none;will-change:auto}
+.lite .rise,.lite .card.front .bars i{animation:none}
+.lite .card-rings{display:none}
 
-  .hero h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(1.75rem, 4.5vw, 2.6rem);
-    font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -.025em;
-    color: var(--text);
-    margin-bottom: .85rem;
-  }
-  .hero h1 em { font-style: normal; color: var(--orange); }
-
-  .hero p { font-size: .9rem; color: var(--muted); line-height: 1.75; }
-
-  .divider {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 1.75rem;
-    animation: fadeUp .7s .2s ease both;
-  }
-  .divider-line { flex: 1; height: 1px; background: var(--border1); }
-  .divider-label {
-    font-size: 10px; color: var(--border3);
-    letter-spacing: .15em; text-transform: uppercase; font-weight: 500;
-  }
-
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
-
-  .card {
-    border-radius: 18px;
-    padding: 1.75rem;
-    text-decoration: none;
-    display: flex; flex-direction: column;
-    position: relative; overflow: hidden;
-    transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color .2s;
-    cursor: pointer;
-  }
-  .card:hover { transform: translateY(-4px) scale(1.006); }
-
-  .card-dark {
-    background: var(--bg2);
-    border: 1px solid var(--border2);
-  }
-  .card-dark:hover { border-color: rgba(232,99,10,.35); }
-
-  .card-blue {
-    background: var(--bg3);
-    border: 1px solid var(--border3);
-  }
-  .card-blue:hover { border-color: rgba(90,160,216,.4); }
-
-  .card-green {
-    background: #0a1e18;
-    border: 1px solid #0f2d22;
-  }
-  .card-green:hover { border-color: rgba(61,168,130,.4); }
-
-  .card-purple {
-    background: #10111e;
-    border: 1px solid #1a1a35;
-  }
-  .card-purple:hover { border-color: rgba(139,111,212,.4); }
-
-  .card-orange {
-    background: var(--orange);
-    border: 1px solid var(--orange2);
-  }
-  .card-orange:hover { border-color: rgba(255,255,255,.3); }
-
-  .card-cyan {
-    background: #081e22;
-    border: 1px solid #0f3038;
-  }
-  .card-cyan:hover { border-color: rgba(46,196,196,.4); }
-
-  .card-amber {
-    background: #1a1408;
-    border: 1px solid #2e2410;
-  }
-  .card-amber:hover { border-color: rgba(224,168,58,.4); }
-
-  .card-glow {
-    position: absolute; top: -50px; right: -50px;
-    width: 140px; height: 140px; border-radius: 50%;
-    pointer-events: none;
-  }
-  .card-dark .card-glow   { background: radial-gradient(circle, rgba(232,99,10,.14) 0%, transparent 70%); }
-  .card-blue .card-glow   { background: radial-gradient(circle, rgba(55,138,221,.18) 0%, transparent 70%); }
-  .card-green .card-glow  { background: radial-gradient(circle, rgba(61,168,130,.16) 0%, transparent 70%); }
-  .card-purple .card-glow { background: radial-gradient(circle, rgba(139,111,212,.18) 0%, transparent 70%); }
-  .card-orange .card-glow { background: radial-gradient(circle, rgba(255,255,255,.18) 0%, transparent 70%); }
-  .card-cyan .card-glow   { background: radial-gradient(circle, rgba(46,196,196,.18) 0%, transparent 70%); }
-  .card-amber .card-glow  { background: radial-gradient(circle, rgba(224,168,58,.18) 0%, transparent 70%); }
-
-  .card-line {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-  }
-  .card-dark .card-line   { background: linear-gradient(90deg, transparent, var(--orange), transparent); opacity: .5; }
-  .card-blue .card-line   { background: linear-gradient(90deg, transparent, var(--blue), transparent); opacity: .6; }
-  .card-green .card-line  { background: linear-gradient(90deg, transparent, var(--green), transparent); opacity: .6; }
-  .card-purple .card-line { background: linear-gradient(90deg, transparent, var(--purple), transparent); opacity: .6; }
-  .card-orange .card-line { background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
-  .card-cyan .card-line   { background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .6; }
-  .card-amber .card-line  { background: linear-gradient(90deg, transparent, var(--amber), transparent); opacity: .6; }
-
-  .card-top {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    margin-bottom: 1.2rem;
-  }
-
-  .tag {
-    font-size: 10px; font-weight: 500;
-    letter-spacing: .14em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 100px;
-  }
-  .card-dark .tag   { background: #0f2035; color: var(--muted); border: 1px solid var(--border2); }
-  .card-blue .tag   { background: #0f2540; color: var(--blue);  border: 1px solid var(--border3); }
-  .card-green .tag  { background: #0a2018; color: var(--green); border: 1px solid #0f2d22; }
-  .card-purple .tag { background: #14112a; color: var(--purple); border: 1px solid #1e1a40; }
-  .card-orange .tag { background: rgba(0,0,0,.18); color: #ffe4cc; border: 1px solid rgba(255,255,255,.15); }
-  .card-cyan .tag   { background: #081e22; color: var(--cyan); border: 1px solid #0f3038; }
-  .card-amber .tag  { background: #221a0a; color: var(--amber); border: 1px solid #3a2e14; }
-
-  .icon {
-    width: 36px; height: 36px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .card-dark .icon   { background: #0f2035; border: 1px solid var(--border2); }
-  .card-blue .icon   { background: #0f2540; border: 1px solid var(--border3); }
-  .card-green .icon  { background: #0a2018; border: 1px solid #0f2d22; }
-  .card-purple .icon { background: #14112a; border: 1px solid #1e1a40; }
-  .card-orange .icon { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.15); }
-  .card-cyan .icon   { background: #081e22; border: 1px solid #0f3038; }
-  .card-amber .icon  { background: #221a0a; border: 1px solid #3a2e14; }
-
-  .card h2 {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: -.015em;
-    margin-bottom: .45rem;
-    line-height: 1.15;
-  }
-  .card-dark h2, .card-blue h2, .card-green h2, .card-purple h2, .card-cyan h2, .card-amber h2 { color: var(--text); }
-  .card-orange h2 { color: #fff; }
-
-  .card p { font-size: .82rem; line-height: 1.7; flex: 1; }
-  .card-dark p, .card-blue p, .card-green p, .card-purple p { color: var(--muted2); }
-  .card-orange p { color: #ffd4b0; }
-  .card-cyan p   { color: #1d5060; }
-  .card-amber p  { color: #6b5526; }
-
-  .card-footer {
-    margin-top: 1.5rem;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-
-  .cta { font-size: .75rem; font-weight: 500; letter-spacing: .06em; }
-  .card-dark .cta   { color: var(--orange); }
-  .card-blue .cta   { color: var(--blue); }
-  .card-green .cta  { color: var(--green); }
-  .card-purple .cta { color: var(--purple); }
-  .card-orange .cta { color: #ffe4cc; }
-  .card-cyan .cta   { color: var(--cyan); }
-  .card-amber .cta  { color: var(--amber); }
-
-  .arr {
-    width: 32px; height: 32px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px;
-    transition: transform .32s cubic-bezier(.2,.8,.2,1);
-  }
-  .card-dark .arr   { background: #0f2035; color: var(--orange); border: 1px solid #1a3a55; }
-  .card-blue .arr   { background: #0f2540; color: var(--blue);   border: 1px solid var(--border3); }
-  .card-green .arr  { background: #0a2018; color: var(--green);  border: 1px solid #0f2d22; }
-  .card-purple .arr { background: #14112a; color: var(--purple); border: 1px solid #1e1a40; }
-  .card-orange .arr { background: rgba(0,0,0,.2); color: #fff; border: 1px solid rgba(255,255,255,.2); }
-  .card-cyan .arr   { background: #081e22; color: var(--cyan); border: 1px solid #0f3038; }
-  .card-amber .arr  { background: #221a0a; color: var(--amber); border: 1px solid #3a2e14; }
-  .card:hover .arr  { transform: translate(3px,-3px); }
-
-  .cards-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 13px;
-  }
-
-  footer {
-    margin-top: 2.25rem;
-    display: flex; align-items: center; justify-content: space-between;
-    animation: fadeUp .7s .35s ease both;
-  }
-  .foot-txt { font-size: 11px; color: var(--border3); letter-spacing: .06em; }
-  .foot-dots { display: flex; gap: 6px; }
-  .foot-dot  { width: 5px; height: 5px; border-radius: 50%; background: var(--border2); }
-  .foot-dot.on { background: var(--orange); }
-
-  @keyframes fadeDown {
-    from { opacity:0; transform: translateY(-14px); }
-    to   { opacity:1; transform: translateY(0); }
-  }
-  @keyframes fadeUp {
-    from { opacity:0; transform: translateY(18px); }
-    to   { opacity:1; transform: translateY(0); }
-  }
-
-  .cards { animation: fadeUp .7s .25s ease both; }
-
-  @media (max-width: 520px) {
-    .cards-row { grid-template-columns: 1fr; }
-    .hero h1   { font-size: 1.75rem; }
-    .badge span { display: none; }
-  }
+@media (max-width:700px){
+  .logo-name{font-size:15px}
+  .pill .lbl{display:none}
+  .nav{width:44px;height:44px;margin-top:-22px}
+  .foot{justify-content:center;text-align:center}
+}
+@media (max-height:780px) and (min-width:701px){
+  .top{padding-top:14px}
+  .hero{padding-top:6px}
+  .hero h1{font-size:clamp(26px,3.4vw,42px)}
+  .hero p{margin-top:6px;font-size:14px}
+  .tuner{gap:6px}
+  .dial{height:48px}
+  .foot{padding-top:9px;padding-bottom:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rise,.card,.card.front .bars i{animation:none}
+  .card-inner,.nav,.cta i,.glow{transition:none}
+  .pulse,.ripple,.burst{display:none}
+}
 </style>
 </head>
 <body>
 
-<svg class="bg-svg" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-  <circle cx="1080" cy="120"  r="280" fill="none" stroke="#e8630a" stroke-width=".6" opacity=".12"/>
-  <circle cx="1080" cy="120"  r="200" fill="none" stroke="#e8630a" stroke-width=".5" opacity=".08"/>
-  <circle cx="1080" cy="120"  r="120" fill="none" stroke="#e8630a" stroke-width=".5" opacity=".06"/>
-  <circle cx="100"  cy="820"  r="320" fill="none" stroke="#1c3050" stroke-width=".6" opacity=".5"/>
-  <circle cx="100"  cy="820"  r="220" fill="none" stroke="#1c3050" stroke-width=".5" opacity=".35"/>
-  <line x1="0"    y1="0"   x2="1200" y2="900" stroke="#0f2035" stroke-width=".5" opacity=".5"/>
-  <line x1="1200" y1="0"   x2="0"    y2="900" stroke="#0f2035" stroke-width=".4" opacity=".35"/>
-  <rect x="750" y="380" width="340" height="340" rx="60"
-        fill="none" stroke="#142035" stroke-width=".6" opacity=".5"
-        transform="rotate(22 920 550)"/>
-  <rect x="760" y="390" width="300" height="300" rx="50"
-        fill="none" stroke="#0f2035" stroke-width=".4" opacity=".4"
-        transform="rotate(22 910 540)"/>
-</svg>
-
-<div class="wrap">
-
-  <header>
-    <div class="logo">
-      <div class="logo-mark">TLP</div>
-      <span class="logo-name">Plataforma TLP TRJ</span>
-    </div>
-    <div class="badge">
-      <div class="pulse"></div>
-      <span>Sistema ativo</span>
-    </div>
-  </header>
-
-  <div class="hero">
-    <div class="eyebrow">
-      <div class="eyebrow-dot"></div>
-      Painel de controle
-    </div>
-    <h1>Escolha o <em>módulo</em><br>que precisa</h1>
-    <p>Acesse ferramentas de extração e monitoramento da plataforma.</p>
+<header class="top rise">
+  <button class="logo" id="logo" type="button" title="Girar o carrossel">
+    <span class="logo-mark">TLP</span>
+    <span class="logo-name">Plataforma TLP TRJ</span>
+  </button>
+  <div class="status">
+    <span class="pill"><i class="live"></i><span class="lbl">Sistema ativo</span></span>
+    <span class="pill" id="clock" aria-label="Hora atual">--:--</span>
   </div>
+</header>
 
-  <div class="divider">
-    <div class="divider-line"></div>
-    <div class="divider-label">módulos</div>
-    <div class="divider-line"></div>
+<section class="hero">
+  <h1>
+    <span class="w rise" style="animation-delay:.10s">Sintonize</span>
+    <span class="w rise" style="animation-delay:.16s">o</span>
+    <span class="w rise" style="animation-delay:.22s">módulo</span>
+    <span class="w rise" style="animation-delay:.28s">que</span>
+    <span class="w rise" style="animation-delay:.34s">precisa</span>
+  </h1>
+  <p class="rise" id="hint" style="animation-delay:.45s">Role o mouse, arraste ou use as setas <kbd>←</kbd> <kbd>→</kbd> do teclado. Clique no card da frente para abrir.</p>
+</section>
+
+<main class="stage" id="stage" aria-label="Módulos da plataforma">
+  <div class="glow" id="glowA"></div>
+  <div class="glow" id="glowB"></div>
+  <svg class="orbit" id="orbit" aria-hidden="true"></svg>
+  <div class="ring" id="ring"></div>
+  <button class="nav prev mag" id="prev" type="button" aria-label="Módulo anterior">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button class="nav next mag" id="next" type="button" aria-label="Próximo módulo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</main>
+
+<section class="tuner rise" style="animation-delay:.55s" aria-label="Seletor de módulos">
+  <div class="now"><b id="nowTitle"></b><span id="nowCount"></span></div>
+  <div class="dial" id="dial" title="Arraste ou clique para trocar de módulo"><div class="strip" id="strip"></div><span class="needle"></span></div>
+</section>
+
+<footer class="foot rise" style="animation-delay:.65s">
+  <div class="credit">
+    <span class="av">BA</span>
+    <span>Desenvolvido por <strong>Bruno Augusto</strong></span>
+    <a href="mailto:bruno.augusto.bafs@gmail.com">bruno.augusto.bafs@gmail.com</a>
   </div>
-
-  <div class="cards">
-
-    <!-- Card destaque -->
-    <a href="dashboardsitefora.html" class="card card-orange">
-      <div class="card-glow"></div>
-      <div class="card-line"></div>
-      <div class="card-top">
-        <div class="tag">01 · destaque</div>
-        <div class="icon">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="1" y="8" width="3" height="7" rx="1" fill="rgba(255,255,255,.65)"/>
-            <rect x="6" y="5" width="3" height="10" rx="1" fill="rgba(255,255,255,.75)"/>
-            <rect x="11" y="2" width="3" height="13" rx="1" fill="#fff"/>
-          </svg>
-        </div>
-      </div>
-      <h2>Dashboard Site Fora</h2>
-      <p>Monitoramento em tempo real com visualização de sites fora.</p>
-      <div class="card-footer">
-        <span class="cta">Acessar agora →</span>
-        <div class="arr">↗</div>
-      </div>
-    </a>
-
-    <!-- Row: 02 e 03 -->
-    <div class="cards-row">
-
-      <a href="extratorfabio.html" class="card card-dark">
-        <div class="card-glow"></div>
-        <div class="card-line"></div>
-        <div class="card-top">
-          <div class="tag">02</div>
-          <div class="icon">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="2" y="2" width="12" height="3" rx="1" fill="#e8630a" opacity=".45"/>
-              <rect x="2" y="7" width="9"  height="2" rx="1" fill="#e8630a" opacity=".7"/>
-              <rect x="2" y="11" width="6" height="2" rx="1" fill="#e8630a"/>
-            </svg>
-          </div>
-        </div>
-        <h2>Extrator Fabio</h2>
-        <p>Extração e processamento de planilhas que o Fabio criou.</p>
-        <div class="card-footer">
-          <span class="cta">Abrir</span>
-          <div class="arr">↗</div>
-        </div>
-      </a>
-
-      <!-- Card 03 — Extrator Bruno: baixa puxar_dados.exe ao clicar -->
-      <a href="puxar_dados.exe" download="puxar_dados.exe" class="card card-blue">
-        <div class="card-glow"></div>
-        <div class="card-line"></div>
-        <div class="card-top">
-          <div class="tag">03</div>
-          <div class="icon">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M8 2 L8 10" stroke="#5aa0d8" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M5 7.5 L8 11 L11 7.5" stroke="#5aa0d8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <rect x="2" y="12" width="12" height="2" rx="1" fill="#5aa0d8" opacity=".5"/>
-            </svg>
-          </div>
-        </div>
-        <h2>Extrator Bruno (AUTOGENESIS)</h2>
-        <p>Planilha de extração com genesis automático que o Bruno criou. Lucas bigode escroto quis créditos pq se não fosse ele eu não ia ter vontade de fazer!</p>
-        <div class="card-footer">
-          <span class="cta">Baixar .exe</span>
-          <div class="arr">↓</div>
-        </div>
-      </a>
-
-    </div>
-
-    <!-- Row: 04 e 05 -->
-    <div class="cards-row">
-
-      <a href="tecnicosfixa.html" class="card card-green">
-        <div class="card-glow"></div>
-        <div class="card-line"></div>
-        <div class="card-top">
-          <div class="tag">04</div>
-          <div class="icon">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="4.5" r="2.5" fill="#3da882" opacity=".8"/>
-              <path d="M3 14c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="#3da882" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-              <circle cx="12.5" cy="3.5" r="1.5" fill="none" stroke="#3da882" stroke-width="1" opacity=".6"/>
-              <line x1="11.4" y1="4.6" x2="9.8" y2="6.2" stroke="#3da882" stroke-width="1" stroke-linecap="round" opacity=".6"/>
-            </svg>
-          </div>
-        </div>
-        <h2>Técnicos Fixa</h2>
-        <p>Área de atuação dos técnicos da rede fixa.</p>
-        <div class="card-footer">
-          <span class="cta">Abrir</span>
-          <div class="arr">↗</div>
-        </div>
-      </a>
-
-      <a href="carimbos.html" class="card card-purple">
-        <div class="card-glow"></div>
-        <div class="card-line"></div>
-        <div class="card-top">
-          <div class="tag">05</div>
-          <div class="icon">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="3" y="10" width="10" height="3" rx="1" fill="#8b6fd4" opacity=".9"/>
-              <rect x="5" y="7"  width="6"  height="3" rx="1" fill="#8b6fd4" opacity=".65"/>
-              <rect x="6" y="4"  width="4"  height="3" rx="1" fill="#8b6fd4" opacity=".4"/>
-              <rect x="2" y="13" width="12" height="1.5" rx=".75" fill="#8b6fd4"/>
-            </svg>
-          </div>
-        </div>
-        <h2>Carimbos CSM</h2>
-        <p>Todos os carimbos disponíveis para operação CSM.</p>
-        <div class="card-footer">
-          <span class="cta">Abrir</span>
-          <div class="arr">↗</div>
-        </div>
-      </a>
-
-    </div>
-
-    <!-- Row: 06 e 07 -->
-    <div class="cards-row">
-
-    <!-- Card 06 — Técnicos Móvel ZO -->
-    <a href="zoe.html" class="card card-cyan">
-      <div class="card-glow"></div>
-      <div class="card-line"></div>
-      <div class="card-top">
-        <div class="tag">06 · móvel</div>
-        <div class="icon">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M8 9.5 L8 14" stroke="#2ec4c4" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M5.5 12.5 L10.5 12.5" stroke="#2ec4c4" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M5.2 7.8 C5.2 7.8 6.1 6.5 8 6.5 C9.9 6.5 10.8 7.8 10.8 7.8"
-                  stroke="#2ec4c4" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".7"/>
-            <path d="M3.4 5.8 C3.4 5.8 5.2 3.2 8 3.2 C10.8 3.2 12.6 5.8 12.6 5.8"
-                  stroke="#2ec4c4" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".4"/>
-            <circle cx="8" cy="9" r="1" fill="#2ec4c4"/>
-          </svg>
-        </div>
-      </div>
-      <h2>Técnicos Móvel — Zona Oeste</h2>
-      <p>Visualização dos técnicos da rede móvel atuando na Zona Oeste.</p>
-      <div class="card-footer">
-        <span class="cta">Acessar →</span>
-        <div class="arr">↗</div>
-      </div>
-    </a>
-
-    <!-- Card 07 — Técnicos Baixada -->
-    <a href="bxd.html" class="card card-amber">
-      <div class="card-glow"></div>
-      <div class="card-line"></div>
-      <div class="card-top">
-        <div class="tag">07 · baixada</div>
-        <div class="icon">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M8 14.5 C8 14.5 3.2 9.6 3.2 6.2 C3.2 3.5 5.4 1.5 8 1.5 C10.6 1.5 12.8 3.5 12.8 6.2 C12.8 9.6 8 14.5 8 14.5 Z"
-                  stroke="#e0a83a" stroke-width="1.3" fill="none" opacity=".8"/>
-            <circle cx="8" cy="6.2" r="1.9" fill="#e0a83a"/>
-          </svg>
-        </div>
-      </div>
-      <h2>Técnicos — Baixada</h2>
-      <p>Área de atuação e turnos dos técnicos da Baixada Fluminense.</p>
-      <div class="card-footer">
-        <span class="cta">Acessar →</span>
-        <div class="arr">↗</div>
-      </div>
-    </a>
-
-    </div>
-
+  <div class="foot-right">
+    <button class="lite-btn" id="liteBtn" type="button" aria-pressed="false" title="Desliga os efeitos mais pesados para rodar liso em PCs mais fracos"><span class="sw"></span>Modo leve</button>
+    <span>Plataforma TLP TRJ, 2026</span>
   </div>
-
-  <footer style="margin-top:2.25rem;display:flex;flex-direction:column;align-items:center;gap:2rem;position:relative;border-top:1px solid #0f2035;padding-top:2rem;">
-
-  <!-- linha laranja centralizada no topo -->
-  <div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:40%;height:1px;background:linear-gradient(90deg,transparent,rgba(232,99,10,.33),transparent)"></div>
-
-  <!-- label da seção -->
-  <div style="display:flex;align-items:center;gap:10px">
-    <div style="width:28px;height:1px;background:#0f2035"></div>
-    <span style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e8630a;font-weight:600">Desenvolvido por</span>
-    <div style="width:28px;height:1px;background:#0f2035"></div>
-  </div>
-
-  <!-- cards de crédito -->
-  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
-
-    <div style="display:flex;align-items:center;gap:13px;background:#0b1a2c;border:1px solid #0f2035;border-radius:16px;padding:13px 18px;min-width:240px">
-      <div style="width:38px;height:38px;border-radius:50%;background:#1a1200;border:1px solid rgba(232,99,10,.2);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#e8630a;flex-shrink:0">BA</div>
-      <div style="display:flex;flex-direction:column;gap:2px">
-        <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:13.5px;color:#f0ede8;line-height:1">Bruno Augusto</span>
-        <a href="mailto:bruno.augusto.bafs@gmail.com" style="font-size:11px;color:#3d6080;text-decoration:none">bruno.augusto.bafs@gmail.com</a>
-      </div>
-    </div>
-
-  <!-- rodapé inferior (mantém o original) -->
-  <div style="width:100%;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #0f2035;padding-top:1.25rem;flex-wrap:wrap;gap:12px">
-    <span class="foot-txt">Plataforma TLP TRJ · 2026</span>
-    <div class="foot-dots">
-      <div class="foot-dot on"></div>
-      <div class="foot-dot"></div>
-      <div class="foot-dot"></div>
-    </div>
-  </div>
-
 </footer>
 
-</div>
+<div class="burst" id="burst" aria-hidden="true"></div>
+<div class="takeover" id="takeover" aria-hidden="true"><div><b></b><span></span><small>Abrindo módulo</small></div></div>
+<div class="toast" id="toast" role="status"></div>
+<p class="sr" id="sr" aria-live="polite"></p>
+
+<script>
+/* ═════════ MÓDULOS — para criar um card novo, é só incluir um item aqui ═════════ */
+const MODULES = [
+  { href:'dashboardsitefora.html', title:'Dashboard Site Fora', tag:'Destaque', icon:'chart', color:'#FF6B1A', feat:true,
+    desc:'Monitoramento em tempo real com visualização de sites fora.' },
+  { href:'extratorfabio.html', title:'Extrator Fabio', tag:'Extração', icon:'rows', color:'#FF5C8A',
+    desc:'Extração e processamento de planilhas que o Fabio criou.' },
+  { href:'puxar_dados.exe', download:'puxar_dados.exe', title:'Extrator Bruno (AUTOGENESIS)', tag:'Download', icon:'download', color:'#4DA3FF', cta:'Baixar .exe',
+    desc:'Planilha de extração com genesis automático que o Bruno criou. Lucas bigode escroto quis créditos pq se não fosse ele eu não ia ter vontade de fazer!' },
+  { href:'tecnicosfixa.html', title:'Técnicos Fixa', tag:'Rede fixa', icon:'people', color:'#34D399',
+    desc:'Área de atuação dos técnicos da rede fixa.' },
+  { href:'carimbos.html', title:'Carimbos CSM', tag:'Operação CSM', icon:'stamp', color:'#9B7BFF',
+    desc:'Todos os carimbos disponíveis para operação CSM.' },
+  { href:'zoe.html', title:'Técnicos Móvel — Zona Oeste', tag:'Rede móvel', icon:'antenna', color:'#22D3EE',
+    desc:'Visualização dos técnicos da rede móvel atuando na Zona Oeste.' },
+  { href:'bxd.html', title:'Técnicos — Baixada', tag:'Baixada', icon:'pin', color:'#F5B43C',
+    desc:'Área de atuação e turnos dos técnicos da Baixada Fluminense.' },
+];
+
+const ICON = {
+  chart:   '<path d="M3 21h18"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>',
+  rows:    '<path d="M4 6h16M4 12h11M4 18h7"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+  people:  '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M15.5 4.6a3.4 3.4 0 0 1 0 6.8M17.5 14.2A6.2 6.2 0 0 1 21.2 20"/>',
+  stamp:   '<path d="M10 3h4l-.6 6.5h-2.8z"/><path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3H5zM4 20h16"/>',
+  antenna: '<path d="M12 13v8M9 21h6"/><circle cx="12" cy="10.5" r="1.6"/><path d="M8.6 7.1a4.8 4.8 0 0 0 0 6.8M15.4 7.1a4.8 4.8 0 0 1 0 6.8M5.7 4.2a8.8 8.8 0 0 0 0 12.6M18.3 4.2a8.8 8.8 0 0 1 0 12.6"/>',
+  pin:     '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+};
+
+/* ═════════ BASE ═════════ */
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const N = MODULES.length, STEP = Math.PI * 2 / N, PERSP = 1500, SPREAD = .62;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (a, n) => ((a % n) + n) % n;
+const pad = n => String(n).padStart(2, '0');
+const rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ARROW = svg('<path d="M7 17 17 7M8 7h9v9"/>', 16), DOWN = svg('<path d="M12 4v13M6 12l6 6 6-6"/>', 16);
+
+const stage = $('#stage'), ring = $('#ring'), dial = $('#dial'), strip = $('#strip'), orbitEl = $('#orbit');
+const glows = [$('#glowA'), $('#glowB')], navs = [$('#prev'), $('#next')], liteBtn = $('#liteBtn');
+const nowTitle = $('#nowTitle'), nowCount = $('#nowCount'), sr = $('#sr');
+
+/* ═════════ CARDS ═════════ */
+ring.innerHTML = MODULES.map((m, i) => `
+  <a class="card${m.feat ? ' feat' : ''}" href="${m.href}"${m.download ? ` download="${m.download}"` : ''} data-i="${i}" draggable="false"
+     style="--c:${m.feat ? '#FFF1E6' : m.color};animation-delay:${i * 45}ms" aria-label="${m.title}, módulo ${i + 1} de ${N}">
+    <div class="card-inner">
+      <svg class="card-rings" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="30"/><circle cx="120" cy="120" r="58"/><circle cx="120" cy="120" r="86"/><circle cx="120" cy="120" r="114"/></svg>
+      <div class="card-top"><span class="card-num">${pad(i + 1)}</span><span class="card-icon">${svg(ICON[m.icon])}</span></div>
+      <div class="card-body"><span class="card-tag">${m.tag}</span><h2>${m.title}</h2><p>${m.desc}</p></div>
+      <div class="card-foot"><span class="cta">${m.cta || 'Abrir módulo'}<i>${m.download ? DOWN : ARROW}</i></span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </a>`).join('');
+const cards = [...ring.children], inners = cards.map(c => c.firstElementChild);
+
+/* ═════════ ESTADO ═════════ */
+let lite = root.classList.contains('lite');
+let liteChoice = null;
+try { liteChoice = localStorage.getItem('tlp-lite'); } catch (e) {}
+if (liteChoice === null && (navigator.hardwareConcurrency || 8) <= 2) { lite = true; root.classList.add('lite'); }
+liteBtn.setAttribute('aria-pressed', lite);
+
+let intro = !(reduce || lite);
+let current = intro ? -N : 0, target = 0, vel = 0;        // começa uma volta atrás: o anel "gira" ao abrir
+let snappy = false, dragging = false;
+let CW, CH, RX, RZ, LIFT, PXC, U = 0, vw = 0, vh = 0, ringTop = 0, dialW = 0;
+let shown = -1, labelIdx = -1, tilted = -1, lastPointerDown = 0, glowIdx = 0, zKey = '';
+const zs = new Array(N).fill(0);
+let sampling = intro && liteChoice === null;              // mede o FPS durante o giro inicial
+const samples = [];
+
+/* posição de um card no anel, dado o deslocamento d (em cards) em relação à frente */
+function place(d) {
+  const th = d * STEP, c = Math.cos(th), s = Math.sin(th), back = (1 - c) / 2;
+  return { x: RX * s * (1 + SPREAD * back), y: -2 * LIFT * back, z: -2 * RZ * back, ry: s * 24, dim: back };
+}
+
+function layout() {
+  vw = innerWidth; vh = innerHeight;
+  root.classList.toggle('scroll', vw < 700 || vh < 560);
+  const r = stage.getBoundingClientRect(), narrow = vw < 700;
+  CH = clamp(r.height * (narrow ? .8 : .73), 290, 470);
+  CW = Math.min(CH * .76, narrow ? vw * .74 : 340);
+  RX = narrow ? vw * .5 : clamp(vw * .32, 300, 580);
+  RZ = RX * .62; LIFT = CH * .17; PXC = Math.max(RX * .85, 180);
+  root.style.setProperty('--cw', Math.round(CW) + 'px');
+  root.style.setProperty('--ch', Math.round(CH) + 'px');
+  ringTop = r.height / 2 + LIFT * .75;
+  ring.style.top = orbitEl.style.top = ringTop + 'px';
+  navs.forEach(b => b.style.top = ringTop + 'px');
+  glows.forEach(g => g.style.top = (ringTop + CH * .12) + 'px');
+  buildOrbit();
+  const u = narrow ? 72 : 96;
+  if (u !== U) { U = u; buildDial(); }
+  dialW = dial.clientWidth;
+  render();
+}
+
+/* trilha da órbita: desenhada uma vez (estática), não custa nada por quadro */
+function buildOrbit() {
+  const at = d => { const p = place(d), s = PERSP / (PERSP - p.z); return [p.x * s, (p.y + CH * .5 + 16) * s, s]; };
+  const pts = [];
+  for (let k = 0; k <= 140; k++) { const [x, y] = at(k / 140 * N); pts.push(x.toFixed(1) + ',' + y.toFixed(1)); }
+  let dots = '';
+  for (let i = 0; i < N; i++) { const [x, y, s] = at(i); dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3 * s).toFixed(2)}"/>`; }
+  orbitEl.innerHTML = `<path d="M${pts.join('L')}Z"/>${dots}`;
+}
+
+function buildDial() {
+  let h = '';
+  for (let k = -N; k < 2 * N; k++) {                     // 3 cópias para o dial parecer infinito
+    const m = mod(k, N), x = (k + N) * U;
+    h += `<i class="tick major" data-m="${m}" style="left:${x}px"></i><span class="tick-num" data-m="${m}" style="left:${x}px">${pad(m + 1)}</span>`;
+    for (let j = 1; j < 5; j++) h += `<i class="tick" style="left:${x + j * U / 5}px"></i>`;
+  }
+  strip.innerHTML = h;
+  strip.style.width = 3 * N * U + 'px';
+  if (shown >= 0) strip.querySelectorAll(`[data-m="${shown}"]`).forEach(e => e.classList.add('on'));
+}
+
+/* ═════════ RENDER (só transform e opacity) ═════════ */
+function render() {
+  if (!RX) return;
+  const lean = (reduce || lite) ? 0 : clamp(vel * 150, -15, 15);
+  for (let i = 0; i < N; i++) {
+    const p = place(mod(i - current + N / 2, N) - N / 2);
+    let tf;
+    if (lite) {                                            // modo leve: 2D (translate + scale), sem perspectiva
+      const s = PERSP / (PERSP - p.z);
+      tf = `translate3d(${(p.x * s).toFixed(1)}px,${(p.y * s).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+    } else {
+      tf = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${p.z.toFixed(1)}px) rotateY(${(p.ry + lean).toFixed(2)}deg)`;
+    }
+    cards[i].style.transform = tf;
+    cards[i].style.opacity = (1 - Math.max(0, p.dim - .2) / .8 * .68).toFixed(3);
+    zs[i] = p.z;
+  }
+  const order = zs.map((_, i) => i).sort((a, b) => zs[a] - zs[b]);
+  const key = order.join('');
+  if (key !== zKey) { zKey = key; order.forEach((i, r) => { cards[i].style.zIndex = r + 1; }); }
+  strip.style.transform = `translate3d(${(dialW / 2 - (mod(current, N) + N) * U).toFixed(1)}px,0,0)`;
+}
+
+/* laço de animação sob demanda: roda só enquanto o anel se mexe e para sozinho */
+let raf = 0, last = 0;
+function kick() { if (!raf) { last = performance.now() - 16.7; raf = requestAnimationFrame(frame); } }
+function frame(now) {
+  raf = 0;
+  const dt = Math.min(64, now - last) || 16.7; last = now;
+  if (sampling) { samples.push(dt); if (samples.length >= 40) checkFps(); }
+  const before = current;
+  const k = intro ? .06 : dragging ? .45 : snappy ? .24 : .14;
+  current += (target - current) * (1 - Math.pow(1 - k, dt / 16.7));
+  const done = !dragging && Math.abs(target - current) < .0005;
+  if (done) { current = target; intro = snappy = false; vel = 0; }
+  else vel += ((current - before) * 16.7 / dt - vel) * .3;
+  render();
+  const fi = mod(Math.round(current), N);
+  if (fi !== labelIdx) { labelIdx = fi; nowTitle.textContent = MODULES[fi].title; nowCount.textContent = `Módulo ${fi + 1} de ${N}`; }
+  if (done) settle(fi); else raf = requestAnimationFrame(frame);
+}
+
+/* quando o anel para: acende o card da frente, troca a cor e o brilho de fundo */
+function settle(i) {
+  if (i === shown) return;
+  const prev = shown, m = MODULES[i];
+  shown = i;
+  if (prev >= 0) cards[prev].classList.remove('front');
+  cards[i].classList.add('front');
+  untilt();
+  root.style.setProperty('--accent', m.color);
+  const g = glows[glowIdx ^= 1];
+  g.style.background = `radial-gradient(closest-side,${rgba(m.color, .26)},${rgba(m.color, 0)})`;
+  g.classList.add('on');
+  glows[glowIdx ^ 1].classList.remove('on');
+  strip.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+  strip.querySelectorAll(`[data-m="${i}"]`).forEach(e => e.classList.add('on'));
+  sr.textContent = `${m.title}, módulo ${i + 1} de ${N}`;
+}
+
+/* PC lento detectado no giro inicial (abaixo de ~45 quadros/s) → liga o Modo leve sozinho */
+function checkFps() {
+  sampling = false;
+  const s = samples.slice().sort((a, b) => a - b);
+  if (s[s.length >> 1] > 22) { setLite(true, true); toast('Modo leve ligado para este computador'); }
+}
+function setLite(on, store) {
+  lite = on;
+  root.classList.toggle('lite', on);
+  liteBtn.setAttribute('aria-pressed', on);
+  if (store) try { localStorage.setItem('tlp-lite', on ? '1' : '0'); } catch (e) {}
+  untilt();
+  render();
+}
+liteBtn.addEventListener('click', () => setLite(!lite, true));
+
+/* ═════════ NAVEGAÇÃO ═════════ */
+const front = () => mod(Math.round(current), N);
+function step(n, kb) { intro = false; snappy = !!kb; target = Math.round(target) + n; kick(); }
+function goTo(i, kb) {
+  intro = false; snappy = !!kb;
+  const b = Math.round(target);
+  let d = mod(i - b, N); if (d > N / 2) d -= N;
+  target = b + d; kick();
+}
+navs[0].addEventListener('click', () => step(-1));
+navs[1].addEventListener('click', () => step(1));
+$('#logo').addEventListener('click', () => {           // o logo dá uma volta completa no anel
+  intro = false; snappy = false; target = Math.round(target) + N; kick();
+  if (!reduce && !lite) $('.logo-mark').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 800, easing: 'cubic-bezier(.77,0,.175,1)' });
+});
+
+/* rodinha do mouse / trackpad */
+let snapTimer = 0, lastDir = 1;
+addEventListener('wheel', e => {
+  if (e.ctrlKey) return;                                   // ctrl + rodinha = zoom do navegador
+  if (root.classList.contains('scroll') && !e.target.closest('.stage,.tuner')) return;
+  e.preventDefault();
+  let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (e.deltaMode === 1) d *= 40; else if (e.deltaMode === 2) d *= 800;
+  if (!d) return;
+  intro = false; snappy = false; lastDir = Math.sign(d);
+  clearTimeout(snapTimer);
+  if (e.deltaMode !== 0 || (Math.abs(d) >= 50 && Number.isInteger(d))) {   // mouse comum: 1 card por "clique" da rodinha
+    target = Math.round(target) + lastDir;
+  } else {                                                                  // trackpad: rola contínuo e encaixa no fim
+    target += clamp(d, -80, 80) * .006;
+    snapTimer = setTimeout(() => { target = lastDir > 0 ? Math.ceil(target - .18) : Math.floor(target + .18); kick(); }, 130);
+  }
+  kick();
+}, { passive: false });
+
+/* arrastar */
+let drag = null, suppressClick = false;
+stage.addEventListener('pointerdown', e => {
+  if (drag || e.button !== 0 || e.target.closest('.nav')) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: target, v: 0, lx: e.clientX, lt: performance.now() };
+  const c = e.target.closest('.card');
+  if (c && +c.dataset.i === front()) c.classList.add('press');
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+    dragging = true; intro = false; snappy = false;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('grabbing');
+    clearPress(); untilt();
+  }
+  if (dragging) {
+    target = drag.start - dx / PXC;
+    const t = performance.now(), dtt = t - drag.lt;
+    if (dtt > 0) drag.v = drag.v * .7 + ((e.clientX - drag.lx) / dtt) * .3;
+    drag.lx = e.clientX; drag.lt = t;
+    kick();
+  }
+}, { passive: true });
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (dragging) {
+    target = Math.round(target + clamp(-drag.v * 260 / PXC, -3, 3));   // "arremesso": quanto mais rápido, mais cards passam
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+    stage.classList.remove('grabbing');
+  }
+  drag = null; dragging = false; clearPress(); kick();
+}
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+function clearPress() { cards.forEach(c => c.classList.remove('press')); }
+
+/* clique em qualquer lugar: pulso de sinal (bolinha que expande, roda na placa de vídeo) */
+addEventListener('pointerdown', e => {
+  lastPointerDown = performance.now();
+  if (reduce) return;
+  const p = document.createElement('i');
+  p.className = 'pulse';
+  p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px';
+  document.body.appendChild(p);
+  p.addEventListener('animationend', () => p.remove());
+}, true);
+
+/* clique nos cards: card de lado gira para a frente; card da frente abre */
+ring.addEventListener('click', e => {
+  const c = e.target.closest('.card');
+  if (!c) return;
+  if (suppressClick) { e.preventDefault(); return; }
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;        // abrir em nova aba continua funcionando
+  const i = +c.dataset.i, m = MODULES[i];
+  if (i !== front() || Math.abs(target - current) > .3) { e.preventDefault(); goTo(i); return; }
+  if (!lite && !reduce) ripple(c, e);
+  if (m.download) { toast(`Baixando ${m.download}`); return; }
+  e.preventDefault();
+  const r = c.getBoundingClientRect();
+  launch(i, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+});
+ring.addEventListener('focusin', e => {                   // Tab no teclado traz o card para a frente
+  const c = e.target.closest('.card');
+  if (c && performance.now() - lastPointerDown > 400) goTo(+c.dataset.i, true);
+});
+
+function ripple(c, e) {
+  const inner = c.firstElementChild, r = inner.getBoundingClientRect(), s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.left = (e.clientX ? (e.clientX - r.left) / r.width * 100 : 50) + '%';
+  s.style.top = (e.clientY ? (e.clientY - r.top) / r.height * 100 : 50) + '%';
+  inner.appendChild(s);
+  s.addEventListener('animationend', () => s.remove());
+}
+
+/* abrir módulo: um círculo na cor do módulo cresce a partir do clique e cobre a tela */
+const burst = $('#burst'), takeover = $('#takeover');
+function launch(i, x, y) {
+  const m = MODULES[i];
+  if (lite || reduce) { location.href = m.href; return; }
+  burst.style.left = x + 'px'; burst.style.top = y + 'px';
+  burst.style.background = m.color;
+  burst.style.setProperty('--s', (2 * Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) / 100 + 1).toFixed(1));
+  takeover.querySelector('b').textContent = pad(i + 1);
+  takeover.querySelector('span').textContent = m.title;
+  burst.classList.remove('go'); takeover.classList.remove('go');
+  void burst.offsetWidth;
+  burst.classList.add('go'); takeover.classList.add('go');
+  setTimeout(() => { location.href = m.href; }, 560);
+}
+addEventListener('pageshow', e => {                       // ao voltar com o "Voltar" do navegador
+  if (e.persisted) { burst.classList.remove('go'); takeover.classList.remove('go'); }
+});
+
+const toastEl = $('#toast'); let toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+}
+
+/* inclinação 3D do card da frente acompanhando o mouse (desligada no Modo leve) */
+ring.addEventListener('pointermove', e => {
+  if (!fine || reduce || lite || dragging || raf) return;
+  const c = e.target.closest('.card'), i = c ? +c.dataset.i : -1;
+  if (tilted >= 0 && tilted !== i) untilt();
+  if (i < 0 || i !== shown) return;
+  const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  inners[i].style.transform = `rotateX(${((.5 - py) * 12).toFixed(1)}deg) rotateY(${((px - .5) * 16).toFixed(1)}deg)`;
+  if (tilted !== i) { c.classList.add('tilt'); tilted = i; }
+}, { passive: true });
+ring.addEventListener('pointerleave', untilt);
+function untilt() {
+  if (tilted < 0) return;
+  cards[tilted].classList.remove('tilt');
+  inners[tilted].style.transform = '';
+  tilted = -1;
+}
+
+/* botões "magnéticos" */
+document.querySelectorAll('.mag').forEach(b => {
+  b.addEventListener('pointermove', e => {
+    if (!fine || reduce || lite) return;
+    const r = b.getBoundingClientRect();
+    b.style.translate = `${((e.clientX - r.left - r.width / 2) * .3).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .3).toFixed(1)}px`;
+  });
+  b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+});
+
+/* dial: clicar pula para o módulo, arrastar "gira o botão" */
+let dd = null;
+dial.addEventListener('pointerdown', e => {
+  dd = { id: e.pointerId, x: e.clientX, start: target, moved: false };
+  dial.setPointerCapture(e.pointerId);
+});
+dial.addEventListener('pointermove', e => {
+  if (!dd || e.pointerId !== dd.id) return;
+  const dx = e.clientX - dd.x;
+  if (!dd.moved && Math.abs(dx) > 4) { dd.moved = true; intro = false; snappy = false; }
+  if (dd.moved) { target = dd.start - dx / U; kick(); }
+});
+const endDial = e => {
+  if (!dd || e.pointerId !== dd.id) return;
+  intro = false;
+  if (dd.moved) target = Math.round(target);
+  else { const r = dial.getBoundingClientRect(); target = Math.round(target + (e.clientX - r.left - r.width / 2) / U); }
+  dd = null; kick();
+};
+dial.addEventListener('pointerup', endDial);
+dial.addEventListener('pointercancel', endDial);
+
+/* teclado */
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key, ae = document.activeElement, onCard = !!(ae && ae.classList && ae.classList.contains('card'));
+  if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') step(1, true);
+  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') step(-1, true);
+  else if (k === 'Home') goTo(0, true);
+  else if (k === 'End') goTo(N - 1, true);
+  else if (/^[1-9]$/.test(k) && +k <= N) goTo(+k - 1, true);
+  else {
+    if (k === 'Enter' && onCard) return;                     // o próprio link já trata
+    if ((k === 'Enter' || k === ' ') && (onCard || !ae || ae === document.body)) { e.preventDefault(); cards[front()].click(); }
+    return;
+  }
+  e.preventDefault();
+  if (onCard) cards[mod(Math.round(target), N)].focus({ preventScroll: true });
+});
+
+/* relógio (atualiza só quando o minuto muda) */
+const clockEl = $('#clock');
+const tick = () => {
+  const d = new Date();
+  clockEl.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  setTimeout(tick, (60 - d.getSeconds()) * 1000 + 50);
+};
+tick();
+
+if (matchMedia('(pointer: coarse)').matches) $('#hint').textContent = 'Arraste para o lado e toque no card da frente para abrir.';
+
+/* foco por Tab pode tentar rolar a página; aqui ela nunca rola (exceto em telas pequenas) */
+addEventListener('scroll', () => { if (!root.classList.contains('scroll') && (scrollX || scrollY)) scrollTo(0, 0); }, { passive: true });
+
+let resizeTimer = 0;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 120); });
+if (document.fonts) document.fonts.ready.then(layout);
+
+layout();
+kick();
+</script>
 </body>
 </html>
