@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Técnicos – Baixada RJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#070B16; --panel:#0C1324; --panel2:#111B31; --panel3:#17233E;
+  --line:#1F2C47; --line2:#2C3D61;
+  --text:#E7EDF9; --muted:#8392B1; --dim:#5A6A8C;
+  --accent:#4C8DFF;
+  --ok:#34D399; --busy:#FBBF24; --over:#F87171;
+  --display:'Chakra Petch',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Barlow',system-ui,sans-serif;font-size:14px;color:var(--text);background:var(--bg);display:flex;height:100vh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Sidebar ── */
+#sidebar{position:relative;width:410px;min-width:320px;max-width:640px;flex-shrink:0;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);z-index:2}
+#resize{position:absolute;top:0;right:-3px;width:6px;height:100%;cursor:col-resize;z-index:10}
+#resize:hover,#resize.on{background:var(--accent);opacity:.4}
+
+.head{padding:20px 18px 16px;background:radial-gradient(120% 90% at 0% 0%,#16306A 0%,rgba(22,48,106,0) 60%),var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(140deg,#4C8DFF,#2A4FD6);display:grid;place-items:center;box-shadow:0 8px 24px -8px #4C8DFF;flex-shrink:0}
+.brand h1{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.05;letter-spacing:.01em}
+.brand p{font-size:13.5px;color:var(--muted);margin-top:3px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 14px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+#k-disp{color:var(--ok)}
+#k-fixa{color:#22D3EE}
+#k-turno{color:#8FB3FF}
+.shifts{margin:10px 14px 0;padding:8px 8px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
+.sh-row,.sh-ticks{display:grid;grid-template-columns:104px 1fr 22px;align-items:center;gap:10px}
+.sh-row{border:1px solid transparent;background:none;border-radius:8px;padding:5px 6px;cursor:pointer;text-align:left}
+.sh-row:hover{background:var(--panel3)}
+.sh-row.active{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent)}
+.sh-name{font-weight:700;font-size:13.5px;line-height:1.15}
+.sh-name small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.sh-track{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.05)}
+.sh-track i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--sc);opacity:.4}
+.sh-row.live .sh-track i{opacity:1;box-shadow:0 0 12px -2px var(--sc)}
+.sh-track b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.sh-count{font-family:var(--display);font-weight:700;font-size:15px;text-align:right}
+.sh-ticks{padding:0 7px}
+.sh-scale{position:relative;height:14px}
+.sh-scale i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--dim)}
+.grp{display:flex;align-items:center;gap:8px;padding:8px 2px 0;font-size:13px;color:var(--muted)}
+.grp::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--sc)}
+.grp b{font-family:var(--display);font-size:14px;color:var(--text)}
+.grp em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--ok);display:flex;align-items:center;gap:6px}
+.grp em::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+.sh-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sh-chip.on{color:var(--ok)}
+.tool.active{border-color:var(--accent);color:var(--text);background:rgba(76,141,255,.12)}
+.li-sh{font-size:11.5px;color:var(--dim)}
+.li-sh.on{color:var(--ok)}
+
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.search input{width:100%;border:1px solid var(--line2);border-radius:10px;padding:10px 38px 10px 36px;background:var(--bg);font-size:14.5px;outline:none;transition:border-color .2s}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{color:var(--dim)}
+#clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;width:28px;height:28px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:16px;display:none}
+#clear.show{display:block}
+#clear:hover{background:var(--panel3)}
+#drop{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden;display:none;z-index:50}
+#drop.open{display:block}
+.drop-item{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.drop-item:hover,.drop-item.focus{background:var(--panel3)}
+.drop-item b{flex:1;font-weight:600}
+.drop-item span{font-size:12.5px;color:var(--muted)}
+
+.tabs{display:flex;gap:4px;margin:12px 14px 2px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.tab{flex:1;border:0;background:none;padding:8px 0;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--panel3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding:10px 14px 18px;display:flex;flex-direction:column;gap:8px}
+.scroll::-webkit-scrollbar{width:10px}
+.scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:3px solid var(--panel)}
+.scroll{scrollbar-color:var(--line2) var(--panel)}
+.toolbar{display:flex;gap:6px;padding:10px 14px 0}
+.tool{flex:1;border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 0;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.tool:hover{border-color:var(--accent);color:var(--text)}
+
+/* avatar */
+.av{--c:#888;width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;color:color-mix(in srgb,var(--c) 85%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+.av.sm{width:32px;height:32px;font-size:12px}
+
+/* técnico */
+.tech{--c:#888;position:relative;border:1px solid var(--line);border-radius:12px;padding:11px 12px 12px;background:var(--panel2);cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s,background .2s}
+.tech:hover{border-color:var(--line2);background:var(--panel3)}
+.tech.focused{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 30px -12px var(--c)}
+.tech.off{opacity:.45}
+.tech.off .av{filter:grayscale(1)}
+.tech-row{display:flex;align-items:center;gap:11px}
+.tech-main{flex:1;min-width:0;border:0;background:none;text-align:left;cursor:pointer}
+.tech-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.2}
+.tech-sub{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:1px 8px 1px 6px;border-radius:999px;color:var(--s);background:color-mix(in srgb,var(--s) 14%,transparent)}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--s)}
+.gmg{display:inline-flex;align-items:center;gap:3px;font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 7px 1px 5px;border-radius:6px;background:linear-gradient(135deg,#FFC83D,#FF8A3D);color:#1A1205;white-space:nowrap}
+.gmg svg{width:10px;height:10px}
+.tag{display:inline-flex;align-items:center;font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.tag-fixa{background:linear-gradient(135deg,#22D3EE,#4C8DFF);color:#06121F}
+.tag-vol{color:var(--text);box-shadow:inset 0 0 0 1px var(--muted)}
+.obs{display:flex;align-items:flex-start;gap:6px;margin-top:8px;padding:6px 9px;border-radius:8px;font-size:12.5px;line-height:1.4;color:#A5E9F7;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22)}
+.obs svg{flex-shrink:0;margin-top:2px}
+.eye{width:34px;height:30px;border-radius:8px;border:1px solid var(--line2);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--c);flex-shrink:0}
+.eye:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.eye[aria-pressed="false"]{color:var(--dim)}
+.eye .ic-off{display:none}
+.eye[aria-pressed="false"] .ic-on{display:none}
+.eye[aria-pressed="false"] .ic-off{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{border:0;cursor:pointer;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:color-mix(in srgb,var(--c) 13%,transparent);color:color-mix(in srgb,var(--c) 75%,#fff)}
+.chip:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.note{font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.45}
+
+/* bairros */
+.nb{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--panel2);cursor:pointer;text-align:left;width:100%}
+.nb:hover{border-color:var(--line2);background:var(--panel3)}
+.nb-main{flex:1;min-width:0}
+.nb-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nb-top b{font-size:15px;font-weight:700}
+.nb-top span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.nb.low .nb-top span{color:var(--over);font-weight:700}
+.nb-who{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* status */
+.summary{padding:12px 14px 4px}
+.sbar{display:flex;gap:3px;height:8px}
+.sbar i{border-radius:4px;min-width:0}
+.slegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
+.slegend span{display:flex;align-items:center;gap:6px}
+.slegend b{font-family:var(--display);color:var(--text);font-size:16px}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.st{--c:#888;display:flex;gap:11px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.st-main{flex:1;min-width:0}
+.st-name{font-size:15px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-height:32px}
+.seg{display:flex;gap:4px;margin-top:6px}
+.seg button{flex:1;border:1px solid var(--line2);background:transparent;border-radius:7px;padding:6px 2px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{border-color:var(--s);color:var(--s);background:color-mix(in srgb,var(--s) 15%,transparent)}
+
+/* rodapé */
+.foot{border-top:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;gap:11px}
+.foot .avatar{width:32px;height:32px;border-radius:50%;background:var(--panel3);color:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:12px;flex-shrink:0}
+.foot small{display:block;font-size:11.5px;color:var(--dim)}
+.foot strong{font-size:13.5px}
+.foot a{font-size:12px;color:var(--muted);text-decoration:none;margin-left:6px}
+.foot a:hover{color:var(--accent)}
+
+/* ── Mapa ── */
+#map-wrap{flex:1;position:relative;min-width:0}
+#map{position:absolute;inset:0;background:#0A1120}
+#map[data-style="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) saturate(.45) brightness(.8) contrast(1.08)}
+#map[data-style="light"] .leaflet-tile-pane{filter:saturate(.35) brightness(1.02)}
+#map[data-style="sat"] .leaflet-tile-pane{filter:saturate(.75) brightness(.75)}
+.glass{position:absolute;z-index:800;background:rgba(12,19,36,.88);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+
+#info{top:14px;left:14px;width:min(390px,calc(100% - 300px));padding:12px 14px}
+#info .hint{font-size:13.5px;color:var(--muted);line-height:1.45}
+.info-head{display:flex;align-items:center;gap:10px}
+.info-head h2{font-family:var(--display);font-size:18px;font-weight:700;line-height:1.15}
+.info-head p{font-size:12.5px;color:var(--muted)}
+.info-x{margin-left:auto;align-self:flex-start;border:0;background:none;width:26px;height:26px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:15px}
+.info-x:hover{background:var(--panel3);color:var(--text)}
+.info-list{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.info-list li{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 6px;border-radius:7px;cursor:pointer}
+.info-list li:hover{background:var(--panel3)}
+.info-list li i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.info-list li .pill{margin-left:auto;flex-shrink:0}
+.li-name{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
+.li-name b{font-weight:500;white-space:nowrap}
+
+#mapctl{top:14px;right:14px;display:flex;gap:4px;padding:4px}
+#mapctl button{border:0;background:none;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+#mapctl button:hover{color:var(--text)}
+#mapctl button.active{background:var(--panel3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+#mapctl .sep{width:1px;background:var(--line2);margin:4px 2px}
+
+#legend{left:14px;bottom:14px;padding:10px 12px;max-width:calc(100% - 90px)}
+.leg-techs{display:flex;flex-wrap:wrap;gap:4px;max-width:440px}
+.leg-techs button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:6px;padding:3px 7px;font-size:12.5px;color:var(--text);cursor:pointer;transition:opacity .2s}
+.leg-techs button:hover{background:var(--panel3)}
+.leg-techs button.off{opacity:.3}
+.leg-techs button.focused{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.leg-techs i{width:9px;height:9px;border-radius:50%}
+.leg-scale{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 7px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.leg-scale .ramp{display:flex;gap:2px}
+.leg-scale .ramp i{width:16px;height:8px;border-radius:2px;background:var(--accent)}
+
+/* regiões e marcadores */
+.region{transition:fill-opacity .25s,stroke-opacity .25s}
+.region:hover{fill-opacity:.5}
+.badge{display:flex;align-items:center;gap:5px;transform:translate(-17px,-50%);cursor:pointer;transition:opacity .25s}
+.badge.dim{opacity:.25}
+.badge .bname{font-weight:700;font-size:12px;white-space:nowrap;color:#fff;background:rgba(7,11,22,.82);border:1px solid rgba(255,255,255,.12);padding:3px 7px;border-radius:6px}
+.badge.sel .bname{background:#fff;color:#0A1120}
+.badge.sel .donut{filter:drop-shadow(0 0 8px rgba(255,255,255,.7))}
+.donut{flex-shrink:0;display:block}
+.donut text{font-family:var(--display);font-weight:700;font-size:13px;fill:#fff}
+.zoomed-out .badge .bname{display:none}
+.zoomed-out .badge:hover .bname,.zoomed-out .badge.sel .bname{display:block}
+
+.leaflet-bar{border:1px solid var(--line2)!important;box-shadow:0 10px 30px rgba(0,0,0,.4)!important;border-radius:10px!important;overflow:hidden}
+.leaflet-bar a{background:rgba(12,19,36,.92)!important;color:var(--text)!important;border-bottom-color:var(--line2)!important}
+.leaflet-bar a:hover{background:var(--panel3)!important}
+
+@media (max-width:800px){
+  body{flex-direction:column}
+  #sidebar{order:2;width:100%!important;min-width:0!important;max-width:none;height:56vh;border-right:0;border-top:1px solid var(--line)}
+  #map-wrap{order:1}
+  #resize,#legend,.stats{display:none}
+  .head{padding:12px 14px}
+  #info{width:calc(100% - 28px);top:auto;bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div id="resize" title="Arraste para redimensionar"></div>
+
+  <div class="head">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 13v8M9 21h6"/><circle cx="12" cy="11" r="2" fill="#fff" stroke="none"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/></svg>
+      </div>
+      <div>
+        <h1>Mapa de Atendimento</h1>
+        <p>Técnicos de campo da Baixada Fluminense</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="k-tec"></b><span>técnicos</span></div>
+      <div class="stat"><b id="k-disp"></b><span>disponíveis</span></div>
+      <div class="stat"><b id="k-turno"></b><span>em turno</span></div>
+      <div class="stat"><b id="k-fixa"></b><span>da Fixa</span></div>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="Buscar município ou bairro" autocomplete="off" aria-label="Buscar área"/>
+      <button id="clear" aria-label="Limpar busca">✕</button>
+      <div id="drop"></div>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="tecnicos">Técnicos</button>
+    <button class="tab" data-tab="bairros">Áreas</button>
+    <button class="tab" data-tab="status">Status</button>
+  </nav>
+
+  <section id="p-tecnicos" class="panel active">
+    <div class="shifts" id="shifts"></div>
+    <div class="toolbar">
+      <button class="tool" id="show-all">Mostrar todos</button>
+      <button class="tool" id="show-now">Em turno agora</button>
+      <button class="tool" id="hide-all">Ocultar todos</button>
+    </div>
+    <div class="scroll" id="tech-list"></div>
+  </section>
+
+  <section id="p-bairros" class="panel">
+    <div class="scroll" id="nb-list"></div>
+  </section>
+
+  <section id="p-status" class="panel">
+    <div class="summary">
+      <div class="sbar" id="sbar"></div>
+      <div class="slegend" id="slegend"></div>
+    </div>
+    <div class="scroll" id="status-list"></div>
+  </section>
+
+  <footer class="foot">
+    <div class="avatar">BA</div>
+    <div>
+      <small>Desenvolvido por</small>
+      <strong>Bruno Augusto</strong><a href="mailto:bruno.augusto.bafs@gmail.com">bruno.augusto.bafs@gmail.com</a>
+    </div>
+  </footer>
+</aside>
+
+<main id="map-wrap">
+  <div id="map" data-style="dark"></div>
+  <div id="info" class="glass"></div>
+  <div id="mapctl" class="glass">
+    <button data-style="dark">Escuro</button>
+    <button data-style="light">Claro</button>
+    <button data-style="sat">Satélite</button>
+    <span class="sep"></span>
+    <button id="center" title="Enquadrar todas as áreas">Centralizar</button>
+  </div>
+  <div id="legend" class="glass"></div>
+</main>
+
+<script>
+/* ═════════ ÁREAS (limites oficiais: IBGE e data.rio) ═════════ */
+const AREAS = {"Seropédica":{"rings":[[[-22.789,-43.8036],[-22.772,-43.796],[-22.7689,-43.7752],[-22.7571,-43.7703],[-22.7547,-43.7659],[-22.7497,-43.7715],[-22.7341,-43.7701],[-22.7278,-43.765],[-22.7273,-43.7504],[-22.7205,-43.7445],[-22.713,-43.7435],[-22.7088,-43.7381],[-22.7053,-43.7399],[-22.6992,-43.7534],[-22.6845,-43.7477],[-22.647,-43.7109],[-22.641,-43.7125],[-22.6394,-43.7088],[-22.6496,-43.6912],[-22.6469,-43.6779],[-22.6568,-43.6645],[-22.6588,-43.6573],[-22.6519,-43.6501],[-22.6508,-43.6403],[-22.6581,-43.6345],[-22.669,-43.6363],[-22.6703,-43.645],[-22.6771,-43.6496],[-22.6823,-43.6511],[-22.7136,-43.6377],[-22.7278,-43.6403],[-22.7367,-43.6441],[-22.7538,-43.6436],[-22.7744,-43.6319],[-22.7825,-43.6346],[-22.8063,-43.6271],[-22.8111,-43.6289],[-22.82,-43.6228],[-22.8262,-43.6242],[-22.8479,-43.6544],[-22.8526,-43.6712],[-22.8642,-43.6741],[-22.8304,-43.7611],[-22.82,-43.7722],[-22.8183,-43.7842],[-22.8028,-43.8024],[-22.789,-43.8036]]],"pt":[-22.7518,-43.7064]},"Japeri":{"rings":[[[-22.6524,-43.6697],[-22.6442,-43.6694],[-22.6213,-43.6637],[-22.6148,-43.6529],[-22.6417,-43.6221],[-22.6192,-43.5922],[-22.6166,-43.5814],[-22.6086,-43.5688],[-22.6233,-43.5681],[-22.6311,-43.5727],[-22.6358,-43.5588],[-22.6458,-43.5529],[-22.6501,-43.5539],[-22.6546,-43.5474],[-22.654,-43.5341],[-22.6684,-43.5436],[-22.6699,-43.5503],[-22.6765,-43.5558],[-22.6885,-43.5566],[-22.6917,-43.5849],[-22.6846,-43.597],[-22.6915,-43.6035],[-22.6916,-43.6099],[-22.7214,-43.6287],[-22.7195,-43.6384],[-22.7135,-43.6378],[-22.6822,-43.6512],[-22.6772,-43.6497],[-22.6702,-43.645],[-22.6688,-43.6363],[-22.658,-43.6345],[-22.6509,-43.6404],[-22.652,-43.6501],[-22.6588,-43.6571],[-22.6568,-43.6645],[-22.6524,-43.6697]]],"pt":[-22.6636,-43.5879]},"Queimados":{"rings":[[[-22.7367,-43.6441],[-22.7195,-43.6384],[-22.7213,-43.6286],[-22.6914,-43.6098],[-22.6915,-43.6034],[-22.6845,-43.5969],[-22.6917,-43.5848],[-22.6886,-43.557],[-22.6781,-43.5561],[-22.6796,-43.5417],[-22.6881,-43.5339],[-22.6902,-43.5134],[-22.6938,-43.5139],[-22.694,-43.5212],[-22.7029,-43.5355],[-22.7073,-43.5346],[-22.7145,-43.5413],[-22.7171,-43.5379],[-22.7353,-43.5422],[-22.7382,-43.532],[-22.7511,-43.5348],[-22.7538,-43.5416],[-22.7576,-43.5594],[-22.7525,-43.569],[-22.7539,-43.5819],[-22.7527,-43.5974],[-22.747,-43.6016],[-22.7476,-43.6125],[-22.7629,-43.6167],[-22.7716,-43.6265],[-22.7744,-43.6223],[-22.7821,-43.623],[-22.7825,-43.6346],[-22.7744,-43.632],[-22.7538,-43.6436],[-22.7367,-43.6441]]],"pt":[-22.7283,-43.5909]},"Nova Iguaçu":{"rings":[[[-22.8642,-43.6741],[-22.8526,-43.6713],[-22.8479,-43.6543],[-22.8262,-43.6242],[-22.82,-43.6229],[-22.811,-43.6289],[-22.8062,-43.6271],[-22.7825,-43.6346],[-22.7819,-43.623],[-22.7745,-43.6223],[-22.7717,-43.6268],[-22.7628,-43.6167],[-22.7476,-43.6127],[-22.747,-43.6016],[-22.7527,-43.5972],[-22.7539,-43.5819],[-22.7524,-43.569],[-22.7576,-43.5594],[-22.7512,-43.535],[-22.7384,-43.532],[-22.7354,-43.5423],[-22.7173,-43.5379],[-22.7147,-43.5416],[-22.7074,-43.5347],[-22.703,-43.5357],[-22.694,-43.5211],[-22.6935,-43.5139],[-22.6902,-43.5137],[-22.6881,-43.5339],[-22.6796,-43.5417],[-22.6781,-43.5561],[-22.6698,-43.5503],[-22.6683,-43.5435],[-22.6543,-43.5345],[-22.6547,-43.5473],[-22.65,-43.554],[-22.6458,-43.5529],[-22.6358,-43.5588],[-22.6311,-43.573],[-22.6233,-43.5681],[-22.609,-43.5689],[-22.6166,-43.5814],[-22.6192,-43.5922],[-22.6419,-43.6221],[-22.6183,-43.6226],[-22.5951,-43.594],[-22.5921,-43.5883],[-22.5806,-43.5832],[-22.5763,-43.5646],[-22.5789,-43.5627],[-22.5764,-43.5589],[-22.5668,-43.5577],[-22.5725,-43.5496],[-22.5707,-43.5446],[-22.565,-43.5425],[-22.5696,-43.536],[-22.5655,-43.5326],[-22.5668,-43.5213],[-22.572,-43.5137],[-22.5707,-43.5098],[-22.5499,-43.4917],[-22.549,-43.4853],[-22.5397,-43.4725],[-22.5435,-43.468],[-22.5378,-43.4648],[-22.5267,-43.4469],[-22.5377,-43.4188],[-22.5345,-43.4038],[-22.5416,-43.404],[-22.545,-43.4087],[-22.5557,-43.392],[-22.5717,-43.3879],[-22.5874,-43.4031],[-22.593,-43.4145],[-22.6006,-43.4148],[-22.611,-43.4104],[-22.6106,-43.4012],[-22.6217,-43.3826],[-22.6307,-43.3825],[-22.6415,-43.392],[-22.6562,-43.4011],[-22.6638,-43.395],[-22.672,-43.3749],[-22.6795,-43.3655],[-22.6844,-43.3651],[-22.6932,-43.3699],[-22.6884,-43.3815],[-22.6913,-43.3841],[-22.6894,-43.3866],[-22.6938,-43.407],[-22.6995,-43.4104],[-22.7037,-43.4228],[-22.7034,-43.4303],[-22.7162,-43.4281],[-22.7222,-43.4343],[-22.7499,-43.4226],[-22.7544,-43.4142],[-22.7643,-43.4159],[-22.7677,-43.4112],[-22.768,-43.4191],[-22.7643,-43.423],[-22.7663,-43.4328],[-22.7838,-43.463],[-22.7823,-43.4682],[-22.7874,-43.471],[-22.7884,-43.4758],[-22.7995,-43.4775],[-22.8024,-43.4918],[-22.8162,-43.4943],[-22.8324,-43.5758],[-22.8381,-43.5876],[-22.8599,-43.5931],[-22.8573,-43.5969],[-22.8622,-43.6244],[-22.8558,-43.6439],[-22.8641,-43.6623],[-22.8642,-43.6741]]],"pt":[-22.6967,-43.4672]},"Belford Roxo":{"rings":[[[-22.722,-43.4344],[-22.7162,-43.4282],[-22.7031,-43.4304],[-22.7037,-43.4228],[-22.6995,-43.4105],[-22.6938,-43.4071],[-22.6894,-43.3864],[-22.6911,-43.3841],[-22.6883,-43.3815],[-22.6931,-43.37],[-22.685,-43.3651],[-22.6976,-43.3505],[-22.6953,-43.3282],[-22.7057,-43.3265],[-22.709,-43.3201],[-22.756,-43.3304],[-22.7661,-43.3844],[-22.7769,-43.3962],[-22.7643,-43.416],[-22.7545,-43.4143],[-22.75,-43.4225],[-22.722,-43.4344]]],"pt":[-22.736,-43.3772]},"Mesquita":{"rings":[[[-22.8162,-43.4943],[-22.8023,-43.4918],[-22.7994,-43.4776],[-22.7883,-43.4758],[-22.7873,-43.471],[-22.7822,-43.4682],[-22.7837,-43.4628],[-22.7663,-43.4329],[-22.7643,-43.4229],[-22.768,-43.419],[-22.7677,-43.4112],[-22.7769,-43.3962],[-22.7917,-43.4106],[-22.8083,-43.437],[-22.8247,-43.4481],[-22.8404,-43.4696],[-22.8301,-43.4848],[-22.8157,-43.49],[-22.8162,-43.4943]]],"pt":[-22.8009,-43.4549]},"Nilópolis":{"rings":[[[-22.8404,-43.4696],[-22.8247,-43.4481],[-22.8084,-43.4371],[-22.7917,-43.4106],[-22.8138,-43.3913],[-22.8206,-43.4144],[-22.8339,-43.4253],[-22.8488,-43.4576],[-22.8404,-43.4696]]],"pt":[-22.8172,-43.432]},"São João de Meriti":{"rings":[[[-22.7917,-43.4106],[-22.7662,-43.3844],[-22.756,-43.3304],[-22.8016,-43.3302],[-22.8027,-43.3585],[-22.8101,-43.3766],[-22.8138,-43.3913],[-22.7917,-43.4106]]],"pt":[-22.7789,-43.3639]},"Duque de Caxias":{"rings":[[[-22.6006,-43.4148],[-22.593,-43.4146],[-22.5874,-43.4031],[-22.5716,-43.3879],[-22.5557,-43.3921],[-22.5449,-43.4091],[-22.5416,-43.404],[-22.5345,-43.4038],[-22.53,-43.3843],[-22.5201,-43.3745],[-22.5263,-43.3669],[-22.5217,-43.3559],[-22.5187,-43.3318],[-22.512,-43.3318],[-22.4831,-43.3001],[-22.4753,-43.2963],[-22.5099,-43.238],[-22.5186,-43.2327],[-22.5162,-43.2263],[-22.5208,-43.2213],[-22.5227,-43.2257],[-22.5285,-43.2263],[-22.5224,-43.2335],[-22.5265,-43.246],[-22.5608,-43.2603],[-22.5737,-43.2545],[-22.5633,-43.2249],[-22.6223,-43.1944],[-22.6289,-43.195],[-22.6423,-43.2111],[-22.6746,-43.2244],[-22.6803,-43.2189],[-22.7071,-43.2143],[-22.707,-43.2181],[-22.715,-43.2241],[-22.7239,-43.2207],[-22.7302,-43.2119],[-22.7355,-43.216],[-22.7398,-43.227],[-22.7358,-43.2347],[-22.7399,-43.2327],[-22.741,-43.2393],[-22.7462,-43.2443],[-22.7498,-43.2424],[-22.7567,-43.2528],[-22.7559,-43.2575],[-22.7591,-43.254],[-22.7716,-43.2714],[-22.774,-43.2705],[-22.7805,-43.2777],[-22.7853,-43.2768],[-22.8003,-43.2882],[-22.8079,-43.2878],[-22.8095,-43.2908],[-22.8057,-43.2993],[-22.798,-43.3071],[-22.8019,-43.3136],[-22.7995,-43.3201],[-22.8016,-43.3302],[-22.756,-43.3304],[-22.7091,-43.3202],[-22.7058,-43.3265],[-22.6954,-43.3284],[-22.6977,-43.3505],[-22.685,-43.3651],[-22.6795,-43.3656],[-22.6721,-43.3748],[-22.6638,-43.395],[-22.6561,-43.4012],[-22.6415,-43.392],[-22.6308,-43.3826],[-22.6218,-43.3827],[-22.6106,-43.4012],[-22.611,-43.4104],[-22.6006,-43.4148]]],"pt":[-22.6492,-43.3054]},"Pavuna":{"rings":[[[-22.8138,-43.3905],[-22.8148,-43.3877],[-22.814,-43.3848],[-22.8106,-43.3797],[-22.8108,-43.3768],[-22.8086,-43.3758],[-22.8053,-43.3701],[-22.8041,-43.3654],[-22.8045,-43.3616],[-22.8027,-43.3578],[-22.8037,-43.3483],[-22.8024,-43.3276],[-22.8088,-43.3313],[-22.8116,-43.3305],[-22.814,-43.3324],[-22.8182,-43.3329],[-22.8187,-43.3345],[-22.8249,-43.3343],[-22.8272,-43.339],[-22.8324,-43.3422],[-22.8353,-43.3408],[-22.8397,-43.347],[-22.8379,-43.3485],[-22.8396,-43.3553],[-22.8361,-43.3601],[-22.8435,-43.358],[-22.8468,-43.3604],[-22.8395,-43.3643],[-22.8382,-43.366],[-22.8393,-43.3679],[-22.8138,-43.3905]]],"pt":[-22.815,-43.345]}};
+
+/* ═════════ TÉCNICOS ═════════ */
+const BX1 = ['Seropédica','Japeri','Nova Iguaçu','Belford Roxo'];
+const TECHS = [
+  { name:'Douglas Silva', short:'Douglas', shift:'comercial', color:'#FF5D73', nbhds:BX1,
+    note:'Seropédica, Japeri, Nova Iguaçu e Belford Roxo' },
+  { name:'Rogério Leal', short:'Rogério', shift:'comercial', color:'#2DD4BF', nbhds:BX1,
+    note:'Seropédica, Japeri, Nova Iguaçu e Belford Roxo' },
+  { name:'Paulo Vitor', short:'Paulo', shift:'tarde', color:'#A78BFA', nbhds:BX1,
+    note:'Seropédica, Japeri, Nova Iguaçu e Belford Roxo' },
+  { name:'Cremildo Delfino', short:'Cremildo', shift:'comercial', color:'#FACC15', fixa:true,
+    nbhds:['Queimados','Japeri','Seropédica','Nova Iguaçu','Belford Roxo'],
+    note:'Queimados, Japeri, Seropédica, Nova Iguaçu e Belford Roxo' },
+  { name:'Valter Neves', short:'Valter', shift:'manha', color:'#FF8A3D', fixa:true, nbhds:['Duque de Caxias'],
+    note:'Duque de Caxias' },
+  { name:'Marcelo Caetano', short:'Caetano', shift:'comercial', color:'#5B8CFF', fixa:true, nbhds:['Duque de Caxias'],
+    note:'Duque de Caxias' },
+  { name:'Fagner Ferreira', short:'Fagner', shift:'comercial', color:'#A3E635', nbhds:['Duque de Caxias'],
+    note:'Duque de Caxias' },
+  { name:'Alexandre Paiva', short:'Alexandre', shift:'comercial', color:'#F472B6', nbhds:['Duque de Caxias'],
+    note:'Duque de Caxias' },
+  { name:'Michael José', short:'Michael', shift:'comercial', color:'#38BDF8', fixa:true,
+    nbhds:['Mesquita','Nilópolis','Pavuna','São João de Meriti'],
+    note:'Mesquita, Nilópolis, Pavuna e São João de Meriti' },
+  { name:'Anderson dos Santos', short:'Anderson', shift:'tarde', color:'#E2E8F0', fixa:true, volante:true,
+    nbhds:Object.keys(AREAS),
+    note:'Pega onde tiver mais prioridade, em qualquer área da Baixada' },
+];
+
+const STATUS = {
+  disponivel:     { label:'Disponível',     color:'#34D399' },
+  ocupado:        { label:'Ocupado',        color:'#FBBF24' },
+  sobrecarregado: { label:'Sobrecarregado', color:'#F87171' },
+};
+
+/* ═════════ TURNOS ═════════ */
+const SHIFTS = {
+  manha:     { label:'Manhã',       start:'05:30', end:'15:00', color:'#FBBF24' },
+  comercial: { label:'Comercial',   start:'08:00', end:'17:48', color:'#4C8DFF' },
+  tarde:     { label:'Tarde/noite', start:'15:00', end:'23:00', color:'#A78BFA' },
+};
+const SHIFT_ORDER = ['manha', 'comercial', 'tarde'];
+const DAY0 = 5 * 60, DAY1 = 23 * 60;                       // régua: 05h às 23h
+const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const inShift = k => { const s = SHIFTS[k], m = nowMin(); return m >= toMin(s.start) && m < toMin(s.end); };
+const CLOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const shiftChip = t => { const s = SHIFTS[t.shift], on = inShift(t.shift);
+  return `<span class="sh-chip${on ? ' on' : ''}" title="${on ? 'Em turno agora' : 'Fora do turno agora'}">${CLOCK}${s.start} às ${s.end}</span>`; };
+let shiftFilter = null;   // null | 'agora' | 'manha' | 'comercial' | 'tarde'
+
+/* ═════════ UTIL ═════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const initials = n => { const p = n.split(' '); return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
+const FIXA_TXT = 'Técnico da Fixa, mas também atende a demanda móvel';
+const tags = t => (t.fixa ? `<span class="tag tag-fixa" title="${FIXA_TXT}">Fixa + Móvel</span>` : '')
+               + (t.volante ? '<span class="tag tag-vol" title="Atende onde houver mais prioridade">Volante</span>' : '');
+const obs = t => t.fixa ? `<p class="obs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>${FIXA_TXT}</p>` : '';
+const EYE = '<svg class="ic-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
+
+const NB_TECHS = {};
+TECHS.forEach((t, i) => t.nbhds.forEach(nb => (NB_TECHS[nb] ||= []).push(i)));
+const MAX_COV = Math.max(...Object.values(NB_TECHS).map(a => a.length));
+
+const saved = store.get('bx-status', {});
+const getStatus = t => STATUS[saved[t.name]] ? saved[t.name] : 'disponivel';
+const pill = t => { const s = STATUS[getStatus(t)]; return `<span class="pill" style="--s:${s.color}">${s.label}</span>`; };
+
+/* ═════════ ESTADO ═════════ */
+const visible = new Set(TECHS.map((_, i) => i));
+let focus = null, preview = null, selected = null;
+const active = () => preview ?? focus;
+
+/* ═════════ MAPA ═════════ */
+const map = L.map('map', { zoomControl:false, attributionControl:false, zoomSnap:.25, zoomDelta:.5 });
+L.control.zoom({ position:'bottomright' }).addTo(map);
+const TILES = { dark:'m', light:'m', sat:'y' };
+const tiles = L.tileLayer('', { maxZoom:19 }).addTo(map);
+function setStyle(s) {
+  $('#map').dataset.style = s;
+  tiles.setUrl(`https://mt1.google.com/vt/lyrs=${TILES[s]}&x={x}&y={y}&z={z}`);
+  $$('#mapctl [data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === s));
+  store.set('bx-map', s);
+}
+$$('#mapctl [data-style]').forEach(b => b.onclick = () => setStyle(b.dataset.style));
+setStyle(store.get('bx-map', 'dark'));
+
+function donut(idxs, size) {
+  const r = 15, C = 2 * Math.PI * r, n = idxs.length, gap = n > 1 ? 2.4 : 0, seg = n ? C / n - gap : 0;
+  const arcs = idxs.map((i, k) => `<circle r="${r}" cx="20" cy="20" fill="none" stroke="${TECHS[i].color}" stroke-width="5" stroke-dasharray="${seg} ${C - seg}" stroke-dashoffset="${-k * C / n}" transform="rotate(-90 20 20)"/>`).join('');
+  return `<svg class="donut" width="${size}" height="${size}" viewBox="0 0 40 40"><circle r="${r}" cx="20" cy="20" fill="#0A1120" stroke="rgba(255,255,255,.12)" stroke-width="5"/>${arcs}<text x="20" y="21" text-anchor="middle" dominant-baseline="middle">${n}</text></svg>`;
+}
+
+const regions = {};
+const allBounds = L.latLngBounds([]);
+Object.entries(AREAS).forEach(([nb, a]) => {
+  const poly = L.polygon(a.rings.map(r => [r]), { className:'region', smoothFactor:1 })
+    .on('click', () => select(nb, false)).addTo(map);
+  const badge = L.marker(a.pt, { keyboard:false, riseOnHover:true }).on('click', () => select(nb, false)).addTo(map);
+  regions[nb] = { poly, badge };
+  allBounds.extend(poly.getBounds());
+});
+
+function fitAll() { map.fitBounds(allBounds, { padding:[30, 30], animate:!reduceMotion }); }
+$('#center').onclick = () => { clearSelection(); fitAll(); };
+map.on('zoomend', () => $('#map').classList.toggle('zoomed-out', map.getZoom() < 10.5));
+
+/* ═════════ PINTURA ═════════ */
+function paint() {
+  const f = active();
+  Object.entries(regions).forEach(([nb, { poly, badge }]) => {
+    const covering = (NB_TECHS[nb] || []).filter(i => visible.has(i));
+    const n = covering.length, isSel = nb === selected;
+    let st, glow = '';
+    if (f !== null) {
+      const c = TECHS[f].color, on = (NB_TECHS[nb] || []).includes(f);
+      st = on ? { color:c, weight:2.5, opacity:1, fillColor:c, fillOpacity:.32, dashArray:null }
+              : { color:'#8FA3C8', weight:1, opacity:.35, fillColor:'#8FA3C8', fillOpacity:.03, dashArray:'3 5' };
+      if (on) glow = `drop-shadow(0 0 7px ${c})`;
+    } else if (n) {
+      st = { color:'#8FB3FF', weight:1.4, opacity:.75, fillColor:'#4C8DFF', fillOpacity:.07 + .06 * n, dashArray:null };
+    } else {
+      st = { color:'#8FA3C8', weight:1, opacity:.35, fillColor:'#8FA3C8', fillOpacity:0, dashArray:'3 5' };
+    }
+    if (isSel) Object.assign(st, { color:'#FFFFFF', weight:3, opacity:1, dashArray:null });
+    poly.setStyle(st);
+    poly.getElement().style.filter = isSel ? 'drop-shadow(0 0 8px rgba(255,255,255,.6))' : glow;
+    if (isSel || glow) poly.bringToFront();
+
+    const dim = f !== null && !(NB_TECHS[nb] || []).includes(f);
+    badge.setIcon(L.divIcon({ className:'', iconSize:null,
+      html:`<div class="badge${dim ? ' dim' : ''}${isSel ? ' sel' : ''}">${donut(covering, 34)}<span class="bname">${nb}</span></div>` }));
+  });
+
+  $$('.tech').forEach(el => {
+    const i = +el.dataset.i;
+    el.classList.toggle('off', !visible.has(i));
+    el.classList.toggle('focused', focus === i);
+    el.querySelector('.eye').setAttribute('aria-pressed', visible.has(i));
+  });
+  $$('.leg-techs button').forEach(b => {
+    const i = +b.dataset.i;
+    b.classList.toggle('off', !visible.has(i));
+    b.classList.toggle('focused', focus === i);
+  });
+  renderInfo();
+}
+
+/* ═════════ PAINEL DE INFORMAÇÃO ═════════ */
+function renderInfo() {
+  const el = $('#info');
+  if (selected) {
+    const ts = NB_TECHS[selected] || [];
+    el.innerHTML = `<div class="info-head">${donut(ts.filter(i => visible.has(i)), 40)}
+        <div><h2>${selected}</h2><p>${ts.length} técnico${ts.length === 1 ? '' : 's'} atende${ts.length === 1 ? '' : 'm'} esta área</p></div>
+        <button class="info-x" data-close="sel" aria-label="Fechar">✕</button></div>
+      <ul class="info-list">${ts.map(i => `<li data-i="${i}"><i style="background:${TECHS[i].color}"></i><span class="li-name"><b>${TECHS[i].name}</b>${tags(TECHS[i])}<small class="li-sh${inShift(TECHS[i].shift) ? ' on' : ''}">${SHIFTS[TECHS[i].shift].start} às ${SHIFTS[TECHS[i].shift].end}</small></span>${pill(TECHS[i])}</li>`).join('')}</ul>`;
+  } else if (focus !== null) {
+    const t = TECHS[focus];
+    el.innerHTML = `<div class="info-head"><span class="av" style="--c:${t.color}">${initials(t.name)}</span>
+        <div><h2>${t.name}</h2><p>${t.nbhds.length} área${t.nbhds.length === 1 ? '' : 's'} de atuação</p></div>
+        <button class="info-x" data-close="focus" aria-label="Fechar">✕</button></div>
+      <div class="tech-sub" style="margin-top:10px;flex-wrap:wrap">${pill(t)}${shiftChip(t)}${tags(t)}</div>${obs(t)}`;
+  } else {
+    el.innerHTML = shiftFilter === 'agora' && !visible.size
+      ? `<p class="hint">Nenhum técnico em turno agora. Os turnos vão das 05:30 às 23:00.</p>`
+      : `<p class="hint">Clique em um técnico para destacar a área dele, ou em uma região do mapa para ver quem atende.</p>`;
+  }
+}
+$('#info').addEventListener('click', e => {
+  const x = e.target.closest('[data-close]');
+  if (x) return x.dataset.close === 'sel' ? clearSelection() : setFocus(null);
+  const li = e.target.closest('li[data-i]');
+  if (li) setFocus(+li.dataset.i);
+});
+
+/* ═════════ AÇÕES ═════════ */
+function select(nb, fly = true) {
+  if (!regions[nb]) return;
+  selected = nb;
+  focus = null;
+  if (fly) map.flyToBounds(regions[nb].poly.getBounds(), { padding:[80, 80], maxZoom:13, duration: reduceMotion ? 0 : 1 });
+  paint();
+}
+function clearSelection() { selected = null; paint(); }
+function setFocus(i) {
+  focus = (i === null || focus === i) ? null : i;
+  if (focus !== null) {
+    visible.add(focus);
+    const b = L.latLngBounds([]);
+    TECHS[focus].nbhds.forEach(nb => regions[nb] && b.extend(regions[nb].poly.getBounds()));
+    map.flyToBounds(b, { padding:[60, 60], duration: reduceMotion ? 0 : 1 });
+  }
+  paint();
+}
+function setVisible(i, on) {
+  on ? visible.add(i) : visible.delete(i);
+  if (!on && focus === i) focus = null;
+  paint();
+}
+
+/* ═════════ LISTA DE TÉCNICOS ═════════ */
+const techCard = (t, i) => `
+    <article class="tech" style="--c:${t.color}" data-i="${i}">
+      <div class="tech-row">
+        <span class="av" style="--c:${t.color}">${initials(t.name)}</span>
+        <button class="tech-main" title="Destacar área de ${t.name}">
+          <span class="tech-name">${t.name}${tags(t)}</span>
+          <span class="tech-sub">${pill(t)}${shiftChip(t)}</span>
+        </button>
+        <button class="eye" aria-pressed="true" aria-label="Mostrar ${t.name} no mapa" title="Mostrar ou ocultar no mapa">${EYE}</button>
+      </div>
+      <div class="chips">${t.nbhds.map(nb => `<button class="chip" data-nb="${nb}">${nb}</button>`).join('')}</div>
+      <p class="note">${t.note}</p>${obs(t)}
+    </article>`;
+function renderTechs() {
+  $('#tech-list').innerHTML = SHIFT_ORDER.map(k => {
+    const ids = TECHS.map((_, i) => i).filter(i => TECHS[i].shift === k);
+    if (!ids.length) return '';
+    const sh = SHIFTS[k];
+    return `<div class="grp" style="--sc:${sh.color}"><b>${sh.label}</b><span>${sh.start} às ${sh.end}</span>${inShift(k) ? '<em>Em turno agora</em>' : ''}</div>`
+      + ids.map(i => techCard(TECHS[i], i)).join('');
+  }).join('');
+}
+
+/* quadro de turnos: régua 05h–23h com a hora atual */
+function renderShifts() {
+  const span = DAY1 - DAY0, pos = m => ((m - DAY0) / span * 100).toFixed(2) + '%', now = nowMin();
+  const mark = now >= DAY0 && now <= DAY1 ? `<b style="left:${pos(now)}" title="Agora"></b>` : '';
+  $('#shifts').innerHTML = SHIFT_ORDER.map(k => {
+    const s = SHIFTS[k], a = toMin(s.start), b = toMin(s.end);
+    return `<button class="sh-row${shiftFilter === k ? ' active' : ''}${inShift(k) ? ' live' : ''}" data-shift="${k}" style="--sc:${s.color}" title="Mostrar no mapa só o turno ${s.label}">
+      <span class="sh-name">${s.label}<small>${s.start} às ${s.end}</small></span>
+      <span class="sh-track"><i style="left:${pos(a)};width:${((b - a) / span * 100).toFixed(2)}%"></i>${mark}</span>
+      <span class="sh-count" title="técnicos">${TECHS.filter(t => t.shift === k).length}</span>
+    </button>`;
+  }).join('') + `<div class="sh-ticks"><span></span><span class="sh-scale">${[5, 8, 12, 15, 18, 23].map(h => `<i style="left:${pos(h * 60)}">${String(h).padStart(2, '0')}h</i>`).join('')}</span><span></span></div>`;
+  $('#k-turno').textContent = TECHS.filter(t => inShift(t.shift)).length;
+  $('#show-now').classList.toggle('active', shiftFilter === 'agora');
+}
+
+function applyShiftFilter() {
+  visible.clear();
+  TECHS.forEach((t, i) => {
+    if (!shiftFilter || (shiftFilter === 'agora' ? inShift(t.shift) : t.shift === shiftFilter)) visible.add(i);
+  });
+  if (focus !== null && !visible.has(focus)) focus = null;
+  renderShifts(); paint();
+}
+function setShiftFilter(k) { shiftFilter = shiftFilter === k ? null : k; applyShiftFilter(); }
+$('#shifts').addEventListener('click', e => { const b = e.target.closest('[data-shift]'); if (b) setShiftFilter(b.dataset.shift); });
+$('#show-now').onclick = () => setShiftFilter('agora');
+
+/* a cada minuto: atualiza quem está em turno */
+setInterval(() => { renderTechs(); renderStatus(); if (shiftFilter === 'agora') applyShiftFilter(); else { renderShifts(); paint(); } }, 60000);
+const techList = $('#tech-list');
+techList.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) return select(chip.dataset.nb);
+  const card = e.target.closest('.tech');
+  if (!card) return;
+  const i = +card.dataset.i;
+  if (e.target.closest('.eye')) return setVisible(i, !visible.has(i));
+  setFocus(i);
+});
+techList.addEventListener('mouseover', e => {
+  const card = e.target.closest('.tech');
+  const i = card ? +card.dataset.i : null;
+  if (i !== preview && (i === null || visible.has(i))) { preview = i; paint(); }
+});
+techList.addEventListener('mouseleave', () => { preview = null; paint(); });
+$('#show-all').onclick = () => { shiftFilter = null; applyShiftFilter(); };
+$('#hide-all').onclick = () => { shiftFilter = null; visible.clear(); focus = null; renderShifts(); paint(); };
+
+/* ═════════ LEGENDA ═════════ */
+$('#legend').innerHTML = `<div class="leg-techs">${TECHS.map((t, i) => `<button data-i="${i}" style="--c:${t.color}"><i style="background:${t.color}"></i>${t.short}</button>`).join('')}</div>
+  <div class="leg-scale"><span>Cobertura</span><span>1</span><span class="ramp">${Array.from({ length:MAX_COV }, (_, k) => `<i style="opacity:${.2 + .8 * (k + 1) / MAX_COV}"></i>`).join('')}</span><span>${MAX_COV} técnicos</span></div>`;
+$('#legend').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) setFocus(+b.dataset.i); });
+
+/* ═════════ BAIRROS ═════════ */
+function renderNbhds() {
+  const rows = Object.keys(AREAS).map(nb => ({ nb, ts: NB_TECHS[nb] || [] }))
+    .sort((a, b) => b.ts.length - a.ts.length || a.nb.localeCompare(b.nb));
+  $('#nb-list').innerHTML = rows.map(r => `
+    <button class="nb${r.ts.length <= 1 ? ' low' : ''}" data-nb="${r.nb}">
+      ${donut(r.ts, 38)}
+      <span class="nb-main">
+        <span class="nb-top"><b>${r.nb}</b><span>${r.ts.length === 1 ? 'Só 1 técnico' : r.ts.length + ' técnicos'}</span></span>
+        <span class="nb-who">${r.ts.map(i => TECHS[i].short).join(', ') || 'Sem técnico mapeado'}</span>
+      </span>
+    </button>`).join('');
+}
+$('#nb-list').addEventListener('click', e => { const b = e.target.closest('.nb'); if (b) select(b.dataset.nb); });
+
+/* ═════════ STATUS ═════════ */
+function renderStatus() {
+  const counts = { disponivel:0, ocupado:0, sobrecarregado:0 };
+  TECHS.forEach(t => counts[getStatus(t)]++);
+  $('#k-tec').textContent = TECHS.length;
+  $('#k-disp').textContent = counts.disponivel;
+  $('#k-fixa').textContent = TECHS.filter(t => t.fixa).length;
+  $('#sbar').innerHTML = Object.entries(STATUS).filter(([k]) => counts[k]).map(([k, s]) => `<i style="background:${s.color};flex:${counts[k]}"></i>`).join('');
+  $('#slegend').innerHTML = Object.entries(STATUS).map(([k, s]) => `<span><i class="sdot" style="background:${s.color}"></i><b>${counts[k]}</b>${s.label}</span>`).join('');
+  $('#status-list').innerHTML = TECHS.map((t, i) => {
+    const cur = getStatus(t);
+    return `<div class="st" data-i="${i}">
+      <span class="av sm" style="--c:${t.color}">${initials(t.name)}</span>
+      <div class="st-main">
+        <div class="st-name">${t.name}${tags(t)}${shiftChip(t)}</div>
+        <div class="seg" role="group" aria-label="Status de ${t.name}">${
+          Object.entries(STATUS).map(([k, s]) => `<button data-s="${k}" style="--s:${s.color}" aria-pressed="${k === cur}">${s.label}</button>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('#status-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]');
+  if (!b) return;
+  const i = +b.closest('.st').dataset.i;
+  saved[TECHS[i].name] = b.dataset.s;
+  store.set('bx-status', saved);
+  renderStatus(); renderTechs(); paint();
+  $(`.st[data-i="${i}"] [data-s="${b.dataset.s}"]`).focus();
+});
+
+/* ═════════ BUSCA ═════════ */
+const q = $('#q'), drop = $('#drop'), clearBtn = $('#clear');
+let fIdx = -1;
+q.addEventListener('input', () => {
+  const v = norm(q.value.trim());
+  clearBtn.classList.toggle('show', !!v);
+  fIdx = -1;
+  const m = v ? Object.keys(AREAS).filter(n => norm(n).includes(v)) : [];
+  if (!m.length) return drop.classList.remove('open');
+  drop.innerHTML = m.map(nb => `<div class="drop-item" data-nb="${nb}">${donut(NB_TECHS[nb] || [], 26)}<b>${nb}</b><span>${(NB_TECHS[nb] || []).length} técnicos</span></div>`).join('');
+  drop.classList.add('open');
+});
+q.addEventListener('keydown', e => {
+  const items = [...drop.querySelectorAll('.drop-item')];
+  if (!drop.classList.contains('open') || !items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    fIdx = e.key === 'ArrowDown' ? Math.min(fIdx + 1, items.length - 1) : Math.max(fIdx - 1, 0);
+    items.forEach((el, k) => el.classList.toggle('focus', k === fIdx));
+  } else if (e.key === 'Enter') pick(items[Math.max(fIdx, 0)].dataset.nb);
+  else if (e.key === 'Escape') drop.classList.remove('open');
+});
+drop.addEventListener('click', e => { const it = e.target.closest('.drop-item'); if (it) pick(it.dataset.nb); });
+clearBtn.onclick = () => { q.value = ''; clearBtn.classList.remove('show'); drop.classList.remove('open'); clearSelection(); q.focus(); };
+document.addEventListener('click', e => { if (!e.target.closest('.search')) drop.classList.remove('open'); });
+function pick(nb) { q.value = nb; clearBtn.classList.add('show'); drop.classList.remove('open'); select(nb); }
+
+/* ═════════ ABAS ═════════ */
+$$('.tab').forEach(b => b.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.toggle('active', x === b));
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + b.dataset.tab));
+}));
+
+/* ═════════ INÍCIO ═════════ */
+renderTechs();
+renderNbhds();
+renderStatus();
+renderShifts();
+fitAll();
+paint();
+
+/* ═════════ REDIMENSIONAR SIDEBAR ═════════ */
+const sidebar = $('#sidebar'), handle = $('#resize');
+let resizing = false;
+handle.addEventListener('mousedown', e => { resizing = true; handle.classList.add('on'); document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none'; e.preventDefault(); });
+document.addEventListener('mousemove', e => {
+  if (!resizing) return;
+  const w = Math.min(Math.max(e.clientX, 320), 640);
+  sidebar.style.width = sidebar.style.minWidth = w + 'px';
+  map.invalidateSize();
+});
+document.addEventListener('mouseup', () => {
+  if (!resizing) return;
+  resizing = false; handle.classList.remove('on');
+  document.body.style.cursor = document.body.style.userSelect = '';
+  map.invalidateSize();
+});
+</script>
+</body>
+</html>
